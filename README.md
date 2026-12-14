@@ -22,8 +22,9 @@ Tables used throughout: Movies(Id, Title, Director, Year, Length_minutes) and Bo
 | 10 | [Queries with aggregates (Part 1)](lesson-10-aggregates-part-1/) | ✅ done |
 | 11 | [Queries with aggregates (Part 2)](lesson-11-aggregates-part-2/) | ✅ done |
 | 12 | [Order of execution of a query](lesson-12-order-of-execution/) | ✅ done |
+| 13 | [Inserting rows](lesson-13-inserting-rows/) | ✅ done |
 
-Next up: Lesson 13 - inserting rows.
+Next up: Lesson 14 - updating rows.
 
 ## Folder guide
 
@@ -39,6 +40,7 @@ Next up: Lesson 13 - inserting rows.
 - `lesson-10-aggregates-part-1/` - Lesson 10: Queries with aggregates (Part 1)
 - `lesson-11-aggregates-part-2/` - Lesson 11: Queries with aggregates (Part 2)
 - `lesson-12-order-of-execution/` - Lesson 12: Order of execution of a query
+- `lesson-13-inserting-rows/` - Lesson 13: Inserting rows
 
 Inside every lesson folder:
 
