@@ -20,7 +20,7 @@ SQL Bolt Arena turns this repo's practice questions into a playable website. You
 - XP, solved count, accuracy and day streak, drafts auto-saved, progress saved in your browser
 - Search and lesson/status filters, keyboard shortcuts (Ctrl/Cmd+Enter to run, Ctrl/Cmd+Shift+Enter to check)
 
-The interface follows the classic tutorial style of sites like SQLBolt and DataLemur — clean light theme, lesson-contents sidebar, plain editor and data tables. The whole site is a single self-contained file — [`index.html`](index.html) at the repo root (sql.js and fonts load from CDN, everything else is inline). It is deployed from this repo's `main` branch on both Vercel and GitHub Pages, so every push updates both live sites. SEO basics included: canonical/Open Graph/Twitter meta, JSON-LD structured data, semantic HTML landmarks, [`robots.txt`](robots.txt) and [`sitemap.xml`](sitemap.xml).
+The interface follows the classic tutorial style of sites like SQLBolt and DataLemur — dark classic theme, lesson-contents sidebar, plain editor and data tables. The whole site is a single self-contained file — [`index.html`](index.html) at the repo root (sql.js and fonts load from CDN, everything else is inline). It is deployed from this repo's `main` branch on both Vercel and GitHub Pages, so every push updates both live sites. SEO basics included: canonical/Open Graph/Twitter meta, JSON-LD structured data, semantic HTML landmarks, [`robots.txt`](robots.txt) and [`sitemap.xml`](sitemap.xml).
 
 ## Progress
 
