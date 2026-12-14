@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>SQL Bolt Arena — Interactive SQL Practice</title>
+<meta name="description" content="Run real SQL in your browser against Movies and BoxOffice: 14 lessons, 78 questions, practice, quiz and flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060606;--panel:#121212;--panel2:#1b1b1b;--line:#2e2e2e;--ink:#fff;--muted:#b8b8b8;--faint:#8a8a8a;
+--accent:#ffe600;--accent-ink:#111;--cyan:#00e5ff;--green:#39ff88;--red:#ff3b57;--violet:#c792ff;
+--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--sans:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:42px}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.hidden{display:none!important}.muted{color:var(--muted)}.accent{color:var(--accent)}
+a{color:var(--cyan)}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+padding:12px 20px;background:rgba(6,6,6,.95);border-bottom:3px solid var(--accent);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;font-size:clamp(19px,2.6vw,28px);font-weight:700;letter-spacing:.04em;line-height:1}
+.brand small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px;font-weight:600}
+.bolt{width:30px;height:30px;flex:0 0 auto}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.stat{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:5px 12px;min-width:88px;text-align:center}
+.stat b{display:block;font-size:19px;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.mode{background:transparent;border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;color:var(--ink)}
+.mode:hover{border-color:var(--accent)}
+.mode.is-active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mode.ghost{padding:8px 13px;font-family:var(--mono)}
+.progress{height:8px;background:#222;position:sticky;top:0;z-index:29}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green),var(--accent));transition:width .5s ease}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;padding:18px;max-width:1500px;margin:0 auto;align-items:start}
+.sidebar{position:sticky;top:104px;max-height:calc(100vh - 124px);display:flex;flex-direction:column;gap:10px;min-height:0}
+#search,.filters select{width:100%;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+#search:focus,.filters select:focus{border-color:var(--accent);outline:none}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filters select:disabled,#search:disabled{opacity:.45}
+.side-note{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+.question-list{overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;min-height:120px}
+.lesson{border:2px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;flex:0 0 auto}
+.lesson summary{cursor:pointer;padding:11px 12px;font-weight:700;list-style:none;line-height:1.35}
+.lesson summary::-webkit-details-marker{display:none}
+.lesson summary::after{content:"▾";float:right;color:var(--accent)}
+.lesson[open] summary::after{content:"▴"}
+.lesson .count{color:var(--muted);font-size:12px;font-weight:500;display:block;margin-top:2px}
+.qitem{width:100%;display:flex;align-items:center;gap:9px;text-align:left;background:transparent;color:var(--ink);
+border:0;border-top:1px solid var(--line);padding:10px 12px;line-height:1.35}
+.qitem:hover{background:var(--panel2)}
+.qitem.is-current{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.qitem .qn{font-family:var(--mono);font-size:12px;font-weight:700;opacity:.75;flex:0 0 auto}
+.qitem .qt{flex:1}
+.qitem .xp{font-family:var(--mono);font-size:11px;opacity:.75}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;flex:0 0 auto}
+.dot.solved{background:var(--green);box-shadow:0 0 10px var(--green)}
+.dot.tried{background:var(--cyan)}
+.qitem.is-current .dot.solved{background:#0a7a3d;box-shadow:none}
+.schema{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;background:#0c0c0c}
+.schema summary{cursor:pointer;font-weight:700;padding:4px 0}
+.schema pre{font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--cyan);white-space:pre-wrap;margin:10px 0}
+.schema p{color:var(--muted);font-size:13px;line-height:1.55;margin:8px 0}
+.stage{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:20px;box-shadow:8px 8px 0 rgba(255,230,0,.12)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{border:2px solid var(--accent);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.tag.dim{border-color:var(--line);color:var(--muted)}
+.tag.good{border-color:var(--green);color:var(--green)}
+.tag.right{margin-left:auto}
+h1{margin:14px 0 8px;font-size:clamp(26px,4vw,42px);line-height:1.05;letter-spacing:-.01em}
+.prompt{font-size:18px;line-height:1.55;color:#f2f2f2;margin:0}
+.mine-tag{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--green);
+border:1px solid #14532d;background:#071a0e;border-radius:999px;padding:3px 10px}
+.hint-box{margin-top:16px;border:2px solid #0e4a56;background:#07191d;border-radius:12px;padding:14px 16px;
+font-size:15px;line-height:1.6;color:#cdeff5}
+.hint-box b{color:var(--cyan)}
+.concept{margin-top:16px;border:2px solid var(--line);border-radius:12px;padding:6px 18px;background:#0c0c0c}
+.concept h2{font-size:20px;margin:14px 0 6px}
+.concept .intro{color:var(--muted);line-height:1.65;margin:0 0 8px}
+.concept details{border-top:1px solid var(--line);padding:10px 0}
+.concept summary{cursor:pointer;font-weight:700;padding:4px 0}
+.concept p,.concept li{color:var(--muted);line-height:1.65}
+.concept strong{color:var(--ink)}
+.concept code{font-family:var(--mono);font-size:.88em;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--cyan)}
+.answer{margin-top:16px}
+.answer-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.answer-head b{color:var(--green)}
+.code{font-family:var(--mono);font-size:14.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;
+background:#000;border:2px solid #14532d;border-radius:12px;padding:14px 16px;color:#e8eef7;margin:0}
+.tok-kw{color:var(--cyan);font-weight:700}.tok-fn{color:var(--violet);font-weight:700}
+.tok-str{color:#ff7ab8}.tok-num{color:#ffc24d}.tok-star{color:var(--accent);font-weight:700}
+.flip{animation:flip .45s ease}
+@keyframes flip{0%{transform:rotateX(72deg);opacity:.2}100%{transform:rotateX(0);opacity:1}}
+.editor-label{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-weight:700;margin-bottom:10px}
+.editor-label .muted{font-weight:500;font-size:13.5px}
+.editor-shell{display:flex;background:#000;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.editor-shell:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,230,0,.25)}
+.gutter{flex:0 0 44px;padding:16px 8px;text-align:right;font-family:var(--mono);font-size:14px;line-height:1.55;
+color:#555;background:#0a0a0a;border-right:1px solid var(--line);overflow:hidden;white-space:pre;user-select:none}
+#editor{flex:1;min-width:0;min-height:150px;resize:vertical;background:#000;color:var(--green);border:0;
+padding:16px;font-family:var(--mono);font-size:16px;line-height:1.55;caret-color:var(--accent)}
+#editor:focus{outline:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.spacer{flex:1}
+.btn{background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px 15px;font-weight:700}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.check{background:var(--green);color:#04150a;border-color:var(--green)}
+.btn.danger{border-color:var(--red);color:#ffb3bf}
+.btn.ghost{background:transparent}
+.btn.small{padding:6px 12px;min-height:38px;font-size:14px}
+.flash-grade{display:flex;gap:10px;margin-top:14px}
+.flash-grade .btn{flex:1;padding:14px;font-size:17px}
+.output{min-height:118px}
+.feedback{font-size:17.5px;font-weight:700;line-height:1.5}
+.feedback:empty::before{content:"Run a query to see its rows, or check it against the expected answer.";color:var(--muted);font-weight:500}
+.feedback.good{color:var(--green)}.feedback.bad{color:var(--red)}.feedback.hint{color:var(--cyan)}
+.result-wrap{margin-top:14px}
+.result-wrap:empty{margin-top:0}
+.result-meta{color:var(--muted);font-size:13px;margin-bottom:8px;font-family:var(--mono)}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:13.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;overflow-wrap:anywhere;vertical-align:top}
+th{background:var(--accent);color:var(--accent-ink)}
+tbody tr:nth-child(even) td{background:#171717}
+.null{color:var(--red);font-style:italic}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shake .4s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
+.pop{animation:pop .35s ease}
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.8)}
+.modal-box{position:relative;width:min(680px,100%);max-height:86vh;overflow:auto;background:var(--panel);
+border:2px solid var(--accent);border-radius:16px;padding:26px;box-shadow:10px 10px 0 rgba(255,230,0,.25)}
+.modal-box h2{margin:0 40px 12px 0;font-size:30px;line-height:1.1}
+.modal-box p{color:var(--muted);line-height:1.65}
+.modal-close{position:absolute;top:10px;right:12px;background:transparent;color:var(--ink);border:0;font-size:22px;min-width:42px}
+.keys{width:100%;border-collapse:collapse}
+.keys td{padding:9px 6px;border-bottom:1px solid var(--line);color:var(--muted)}
+.keys td:first-child{width:46%}
+kbd{font-family:var(--mono);background:#000;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:2px 7px;color:var(--accent);white-space:nowrap}
+.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.score-grid div{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.score-grid b{display:block;font-size:28px;color:var(--accent)}
+.score-grid small{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:700}
+#toasts{position:fixed;right:18px;z-index:90;display:flex;flex-direction:column;gap:10px;
+bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.toast{background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:12px;padding:13px 16px;
+box-shadow:6px 6px 0 rgba(0,0,0,.45);animation:slide .25s ease;max-width:min(360px,86vw)}
+.toast.out{opacity:0;transform:translateX(20px);transition:all .3s ease}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+#confetti{position:fixed;inset:0;z-index:70;pointer-events:none}
+footer{max-width:1500px;margin:0 auto;padding:6px 20px 34px;color:var(--faint);font-size:14px;line-height:1.7;
+display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between;align-items:center}
+footer a{font-weight:700;text-decoration:none}footer a:hover{text-decoration:underline}
+@media(max-width:900px){
+ .layout{display:flex;flex-direction:column;padding:12px}
+ .stage{order:1;width:100%}.sidebar{order:2;width:100%;position:static;max-height:none}
+ .question-list{max-height:340px}
+ .stats{margin-left:0;width:100%}
+ .stat{flex:1;min-width:70px;padding:5px 6px}
+ .card{padding:16px;box-shadow:5px 5px 0 rgba(255,230,0,.12)}
+ .topbar{padding:12px}
+}
+@media(max-width:520px){
+ .modes{width:100%}.mode{flex:1;padding:8px 8px}
+ .mode.ghost{flex:0 0 48px}
+ .filters{grid-template-columns:1fr}
+ .actions .btn{flex:1 1 42%}
+ .actions .spacer{display:none}
+ #editor{font-size:15px;padding:14px 12px}.gutter{flex-basis:36px;padding:14px 6px}
+ th,td{padding:7px 6px}table{font-size:12.5px}
+ .score-grid{grid-template-columns:1fr 1fr 1fr;gap:7px}.score-grid b{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<header class="topbar">
+  <div class="brand">
+    <svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" fill="#ffe600"/></svg>
+    <div>SQL BOLT <span class="accent">ARENA</span><small>14 lessons · 78 questions · real SQL in your browser</small></div>
+  </div>
+  <div class="stats" aria-label="Your progress">
+    <div class="stat"><b id="statSolved">0/78</b><small>solved</small></div>
+    <div class="stat"><b id="statXp">0</b><small>XP · <span id="statLevel">Lv 1</span></small></div>
+    <div class="stat"><b id="statAcc">—</b><small>accuracy</small></div>
+    <div class="stat"><b id="statStreak">0</b><small>day streak</small></div>
+  </div>
+  <nav class="modes" aria-label="Practice mode">
+    <button class="mode is-active" data-mode="practice" type="button">Practice</button>
+    <button class="mode" data-mode="quiz" type="button">Quiz</button>
+    <button class="mode" data-mode="flash" type="button">Flashcards</button>
+    <button id="shortcutsBtn" class="mode ghost" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+  </nav>
+</header>
+<div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+
+<main class="layout">
+  <aside class="sidebar">
+    <input id="search" type="search" placeholder="Search questions…  ( / )" autocomplete="off" aria-label="Search questions">
+    <div class="filters">
+      <select id="lessonFilter" aria-label="Filter by lesson"></select>
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="all">All questions</option>
+        <option value="todo">Not solved yet</option>
+        <option value="solved">Solved</option>
+      </select>
+    </div>
+    <p class="side-note" id="sideNote"></p>
+    <div id="questionList" class="question-list"></div>
+    <details class="schema">
+      <summary>Sample database schema</summary>
+      <pre>Movies
+  Id              INTEGER  (primary key)
+  Title           TEXT
+  Director        TEXT
+  Year            INTEGER
+  Length_minutes  INTEGER
+
+Boxoffice
+  Movie_id              INTEGER  (primary key,
+                                 references Movies.Id)
+  Rating                REAL
+  Domestic_sales        INTEGER
+  International_sales   INTEGER</pre>
+      <p>Joined on <b>Movies.Id = Boxoffice.Movie_id</b>. The arena adds three labelled sample rows (a long 8.7-rated film, a movie with no director or box-office row, and an unrated movie) plus one orphan box-office row, so NULL and OUTER JOIN questions return visible rows instead of empty results. Every Run and Check starts from a fresh copy — nothing you type can corrupt it.</p>
+      <button class="btn small" id="peekBtn" type="button">Peek at both tables</button>
+    </details>
+  </aside>
+
+  <section class="stage">
+    <section class="card" id="promptCard">
+      <div class="meta">
+        <span id="qLesson" class="tag"></span>
+        <span id="qDifficulty" class="tag dim"></span>
+        <span id="qStatus" class="tag dim"></span>
+        <span id="qCounter" class="tag dim right"></span>
+      </div>
+      <h1 id="qTitle">Loading…</h1>
+      <p id="qPrompt" class="prompt"></p>
+      <div id="mineTag"></div>
+      <div id="hintBox" class="hint-box hidden"></div>
+      <div id="conceptBox" class="concept hidden"></div>
+      <div id="answerBox" class="answer hidden"></div>
+    </section>
+
+    <section class="card" id="editorCard">
+      <label class="editor-label" for="editor"><span id="editorTitle">Your SQL</span>
+        <span class="muted">Ctrl/⌘+Enter run · Ctrl/⌘+Shift+Enter check · draft auto-saves in this browser</span></label>
+      <div class="editor-shell">
+        <div class="gutter" id="gutter" aria-hidden="true">1</div>
+        <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off"
+          placeholder="SELECT Title&#10;FROM Movies&#10;WHERE …;"></textarea>
+      </div>
+      <div class="actions">
+        <button id="runBtn" class="btn" type="button">▶ Run</button>
+        <button id="checkBtn" class="btn check" type="button">✓ Check answer</button>
+        <button id="hintBtn" class="btn" type="button">Hint</button>
+        <button id="conceptBtn" class="btn" type="button">Concept notes</button>
+        <button id="revealBtn" class="btn" type="button">Reveal answer</button>
+        <span class="spacer"></span>
+        <button id="prevBtn" class="btn ghost" type="button">← Prev</button>
+        <button id="nextBtn" class="btn ghost" type="button">Next →</button>
+      </div>
+      <div id="flashGrade" class="flash-grade hidden">
+        <button id="againBtn" class="btn danger" type="button">↩ Again <small>(1)</small></button>
+        <button id="gotBtn" class="btn primary" type="button">✓ Got it <small>(2)</small></button>
+      </div>
+    </section>
+
+    <section class="card output" id="outputCard">
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div id="resultWrap" class="result-wrap"></div>
+    </section>
+  </section>
+</main>
+
+<footer>
+  <span>Original study notes and practice tasks from learning on
+    <a href="https://sqlbolt.com" target="_blank" rel="noopener">SQLBolt</a> — Lessons 1–14 done, Lesson 15 (deleting rows) next.</span>
+  <span><a href="https://github.com/SUJITHCHALLA12/sqlbolt-practice" target="_blank" rel="noopener">github.com/SUJITHCHALLA12/sqlbolt-practice ↗</a></span>
+  <button class="btn small ghost" id="resetBtn" type="button">Reset progress</button>
+</footer>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <button id="modalClose" class="modal-close" type="button" aria-label="Close">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.min.js"></script>
+<script>
+"use strict";
+var DATA = {"lessons": [{"num": 1, "title": "SELECT queries 101", "folder": "lesson-01-select-101", "intro": "The first skill in SQL is simply asking a table for data. A SELECT query names the columns you want and the table they live in, and the database hands back a result set - a temporary table made of exactly what you asked for.", "concepts": [{"heading": "The shape of a SELECT query", "blocks": [{"type": "p", "text": "Every basic query has two parts: SELECT lists the columns to show, and FROM names the table to read them from. Column names are separated by commas, and the statement ends with a semicolon. SQL keywords are not case-sensitive, so SELECT and select mean the same thing, but writing keywords in capitals makes queries easier to read."}, {"type": "code", "text": "SELECT Title, Year\nFROM Movies;"}]}, {"heading": "Asking for every column", "blocks": [{"type": "p", "text": "When you want all columns, the asterisk is shorthand for 'everything'. It is handy for a quick look at a table, but naming columns explicitly is better practice in real code, because the result stays predictable even if the table later gains new columns."}, {"type": "code", "text": "SELECT *\nFROM Movies;"}]}, {"heading": "Column order is your choice", "blocks": [{"type": "p", "text": "The columns come back in the order you list them, not the order they are stored in. You can also repeat the same table in many queries - reading data never changes it."}, {"type": "code", "text": "SELECT Director, Title\nFROM Movies;"}]}]}, {"num": 2, "title": "Queries with constraints (Part 1)", "folder": "lesson-02-constraints-part-1", "intro": "Reading a whole table is rarely what you want. The WHERE clause filters rows: only rows where the condition is true make it into the result. This lesson covers comparison operators and how to combine conditions.", "concepts": [{"heading": "Filtering with WHERE", "blocks": [{"type": "p", "text": "WHERE goes after FROM and holds a condition that is tested against every row. Rows that pass are returned; rows that fail are left out. The comparison operators are = (equal), != or <> (not equal), <, <=, > and >=. Numbers are written as-is, while text values must be wrapped in single quotes."}, {"type": "code", "text": "SELECT Title\nFROM Movies\nWHERE Year > 2000;"}, {"type": "code", "text": "SELECT Title\nFROM Movies\nWHERE Director = 'John Lasseter';"}]}, {"heading": "Ranges and lists", "blocks": [{"type": "p", "text": "BETWEEN checks whether a value falls inside a range, and it includes both end values. IN checks whether a value matches any item in a list. Both have negated forms, NOT BETWEEN and NOT IN, which keep the rows outside the range or list."}, {"type": "code", "text": "SELECT Title\nFROM Movies\nWHERE Year BETWEEN 2000 AND 2010;"}, {"type": "code", "text": "SELECT Title\nFROM Movies\nWHERE Year IN (1995, 1999, 2003);"}]}, {"heading": "Combining conditions with AND and OR", "blocks": [{"type": "p", "text": "AND requires every condition to be true; OR requires at least one. When both appear together, AND binds more tightly than OR, so use parentheses whenever the grouping matters - they make your intent obvious to the next reader."}, {"type": "code", "text": "SELECT Title\nFROM Movies\nWHERE Length_minutes > 120 AND Year <= 2010;"}]}]}, {"num": 3, "title": "Queries with constraints (Part 2)", "folder": "lesson-03-constraints-part-2", "intro": "Exact matches are not always enough - sometimes you only know part of a text value. The LIKE operator matches text against a pattern, using two wildcard characters to stand in for the unknown parts.", "concepts": [{"heading": "The two wildcards", "blocks": [{"type": "p", "text": "In a LIKE pattern, % matches any sequence of characters, including none at all - zero or more. The underscore _ matches exactly one character, no more and no less. Where you place the wildcards decides what kind of match you get: % at the end means 'starts with', % at the start means 'ends with', and % on both sides means 'contains'."}, {"type": "code", "text": "SELECT Title FROM Movies\nWHERE Title LIKE 'T%';"}, {"type": "code", "text": "SELECT Title FROM Movies\nWHERE Title LIKE '%Story%';"}]}, {"heading": "Matching a fixed shape", "blocks": [{"type": "p", "text": "Because _ stands for exactly one character, a pattern like '____' matches four-character values, and 'Toy Stor_' matches both 'Toy Story' and any one-letter variant of that last character. Mixing both wildcards lets you describe quite precise shapes."}, {"type": "code", "text": "SELECT Title FROM Movies\nWHERE Title LIKE 'Toy Stor_';"}]}, {"heading": "Negating a pattern", "blocks": [{"type": "p", "text": "NOT LIKE keeps the rows that do not match the pattern - useful for excluding a family of titles or names. One caution: in most databases LIKE is case-insensitive for plain ASCII text, but exact behaviour depends on the database and its settings, so write patterns in the case you actually mean."}, {"type": "code", "text": "SELECT Title FROM Movies\nWHERE Title NOT LIKE '%Toy%';"}]}]}, {"num": 4, "title": "Filtering and sorting query results", "folder": "lesson-04-filtering-and-sorting", "intro": "So far results came back in whatever order the database felt like. This lesson adds control over the shape of the output: removing duplicates, sorting rows, and taking only a slice of the result.", "concepts": [{"heading": "Removing duplicates with DISTINCT", "blocks": [{"type": "p", "text": "DISTINCT collapses repeated values so each one appears once. Applied to a single column it answers questions like 'which directors appear in this table at all?' Applied to several columns, it keeps unique combinations of those columns."}, {"type": "code", "text": "SELECT DISTINCT Director\nFROM Movies;"}]}, {"heading": "Sorting with ORDER BY", "blocks": [{"type": "p", "text": "ORDER BY sorts the result by one or more columns. ASC is ascending (smallest first, A to Z) and is the default; DESC reverses it. Text sorts alphabetically and numbers sort by value. Without ORDER BY, row order is never guaranteed, so always sort when order matters."}, {"type": "code", "text": "SELECT Title, Year\nFROM Movies\nORDER BY Year DESC;"}]}, {"heading": "Taking a slice: LIMIT and OFFSET", "blocks": [{"type": "p", "text": "LIMIT caps how many rows come back - perfect for 'top 5' questions. OFFSET skips that many rows before starting, which is how paging works: page one is LIMIT 5, page two is LIMIT 5 OFFSET 5, and so on. OFFSET only makes sense together with ORDER BY, because skipping rows from an unsorted result skips an unpredictable set."}, {"type": "code", "text": "SELECT Title, Year\nFROM Movies\nORDER BY Year DESC\nLIMIT 5 OFFSET 5;"}]}]}, {"num": 5, "title": "Simple SELECT queries (review)", "folder": "lesson-05-select-review", "intro": "A consolidation lesson: everything so far - choosing columns, filtering rows, sorting, and slicing - combined into single queries that answer realistic questions.", "concepts": [{"heading": "The clause order so far", "blocks": [{"type": "p", "text": "Clauses always appear in a fixed written order: SELECT, then FROM, then WHERE, then ORDER BY, then LIMIT and OFFSET. You may leave clauses out, but you may not shuffle them. A query is read by the database in its own internal order, yet the written order is the grammar you must follow."}, {"type": "code", "text": "SELECT Title, Year\nFROM Movies\nWHERE Year > 2005\nORDER BY Year DESC\nLIMIT 5;"}]}, {"heading": "Filtering before sorting", "blocks": [{"type": "p", "text": "WHERE decides which rows exist in the result; ORDER BY only arranges the survivors. That is why 'the longest movie before 2000' is a WHERE plus an ORDER BY plus LIMIT 1: filter to pre-2000 rows, sort longest first, keep the top one."}, {"type": "code", "text": "SELECT Title, Length_minutes\nFROM Movies\nWHERE Year < 2000\nORDER BY Length_minutes DESC\nLIMIT 1;"}]}, {"heading": "Reading a query like a sentence", "blocks": [{"type": "p", "text": "A good habit: read your query aloud as a sentence - 'show me the title and year, from Movies, where the year is after 2005, newest first, only five'. If the sentence matches the question you meant to ask, the query is probably right."}]}]}, {"num": 6, "title": "Multi-table queries with JOINs", "folder": "lesson-06-joins", "intro": "Real databases split information across tables: Movies holds titles and directors, BoxOffice holds ratings and sales. A JOIN lines two tables up by a shared value so one query can answer questions that span both.", "concepts": [{"heading": "Keys: how tables point at each other", "blocks": [{"type": "p", "text": "Each movie row has an Id that uniquely identifies it - its primary key. In BoxOffice, Movie_id stores that same number to say 'these sales belong to that movie' - a foreign key. The join condition matches the two: Movies.Id = BoxOffice.Movie_id. A join does not merge the tables permanently; it builds a combined result for that one query."}, {"type": "code", "text": "SELECT Movies.Title, BoxOffice.Rating\nFROM Movies\nINNER JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id;"}]}, {"heading": "INNER JOIN keeps only matches", "blocks": [{"type": "p", "text": "An INNER JOIN returns a row only when a match exists on both sides. A movie with no BoxOffice row disappears from the result, and so does a BoxOffice row pointing at a missing movie. Strict, but exactly right when you only care about complete records."}, {"type": "code", "text": "SELECT Movies.Title, BoxOffice.Domestic_sales\nFROM Movies\nINNER JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id\nWHERE BoxOffice.Domestic_sales > 200000000;"}]}, {"heading": "Qualifying column names", "blocks": [{"type": "p", "text": "Once two tables are involved, write column names as Table.Column. It prevents ambiguity when both tables have a similarly named column, and it makes the query self-documenting - a reader can see where every value comes from."}]}]}, {"num": 7, "title": "OUTER JOINs", "folder": "lesson-07-outer-joins", "intro": "INNER JOIN hides rows that find no partner. Outer joins keep them, filling the missing side with NULL. That one change turns joins into a tool for finding gaps in your data, not just combining it.", "concepts": [{"heading": "LEFT, RIGHT and FULL", "blocks": [{"type": "p", "text": "A LEFT JOIN keeps every row from the left table (the one after FROM) whether or not it matches; unmatched right-side columns come back as NULL. A RIGHT JOIN is the mirror image, protecting the right table's rows. A FULL OUTER JOIN protects both sides, keeping every row from each table. In practice LEFT JOIN is the workhorse - you can always swap table order instead of reaching for RIGHT."}, {"type": "code", "text": "SELECT Movies.Title, BoxOffice.Rating\nFROM Movies\nLEFT JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id;"}]}, {"heading": "NULLs are the evidence", "blocks": [{"type": "p", "text": "In an outer join result, NULL does not mean broken data - it means 'no partner was found for this row'. That makes the anti-join pattern possible: LEFT JOIN, then filter to rows where the right table's key IS NULL, and you have listed exactly the records with no match."}, {"type": "code", "text": "SELECT Movies.Title\nFROM Movies\nLEFT JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id\nWHERE BoxOffice.Movie_id IS NULL;"}]}, {"heading": "Choosing the right join", "blocks": [{"type": "p", "text": "Ask one question: should unmatched rows survive? If the report must list every movie, ratings or not, use LEFT JOIN. If only complete records count, INNER JOIN is correct and simpler. The row-count difference between the two on the same data tells you how many records are incomplete."}]}]}, {"num": 8, "title": "A short note on NULLs", "folder": "lesson-08-nulls", "intro": "NULL is SQL's marker for missing or unknown data. It is not zero, not an empty string, and not false - and that difference changes how comparisons behave.", "concepts": [{"heading": "What NULL means", "blocks": [{"type": "p", "text": "A NULL says 'no value here' - the director is not recorded, the rating has not come in yet. Because the value is unknown, any ordinary comparison against it cannot be true or false; the result is itself unknown, and WHERE only keeps rows where the condition is true. That is why Director = NULL never matches anything, not even rows whose director is NULL."}, {"type": "code", "text": "-- This returns nothing, ever:\nSELECT Title FROM Movies\nWHERE Director = NULL;"}]}, {"heading": "Testing for NULL correctly", "blocks": [{"type": "p", "text": "The dedicated tests are IS NULL and IS NOT NULL. Use IS NULL to find the gaps in your data and IS NOT NULL to insist on complete records before applying further conditions."}, {"type": "code", "text": "SELECT Title FROM Movies\nWHERE Director IS NULL;"}, {"type": "code", "text": "SELECT Title FROM Movies\nWHERE Director IS NOT NULL;"}]}, {"heading": "Substituting a fallback with COALESCE", "blocks": [{"type": "p", "text": "COALESCE takes a list of values and returns the first one that is not NULL. It is the standard way to display a friendly fallback - an unknown director shown as 'Unknown' - without changing the stored data."}, {"type": "code", "text": "SELECT Title,\n       COALESCE(Director, 'Unknown') AS Director_name\nFROM Movies;"}]}]}, {"num": 9, "title": "Queries with expressions", "folder": "lesson-09-expressions", "intro": "SELECT is not limited to stored columns - it can compute new values on the fly. Arithmetic, text building and renaming results with aliases all happen inside the query.", "concepts": [{"heading": "Computing values in SELECT", "blocks": [{"type": "p", "text": "Any arithmetic expression can appear in the column list: Length_minutes / 60.0 turns minutes into hours. Writing 60.0 instead of 60 matters in many databases, because dividing two integers can truncate to an integer and silently drop the fraction. The stored data is untouched; the computation exists only in the result."}, {"type": "code", "text": "SELECT Title,\n       Length_minutes / 60.0 AS Length_hours\nFROM Movies;"}]}, {"heading": "Naming results with AS", "blocks": [{"type": "p", "text": "AS gives a computed column a readable name. Without it, the column header is the raw expression text, which is ugly in reports and awkward to reference. Aliases are labels for the output - they do not rename anything in the table."}, {"type": "code", "text": "SELECT Title,\n       Domestic_sales + International_sales AS Total_sales\nFROM Movies\nINNER JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id;"}]}, {"heading": "Building text and filtering on expressions", "blocks": [{"type": "p", "text": "Text can be glued together with the concatenation operator (|| in SQLite and PostgreSQL; MySQL uses the CONCAT function instead). Expressions also work inside WHERE, so you can filter on a computed value - movies longer than two hours, expressed directly in hours."}, {"type": "code", "text": "SELECT Title || ' (' || Year || ')' AS Label\nFROM Movies;"}, {"type": "code", "text": "SELECT Title FROM Movies\nWHERE Length_minutes / 60.0 > 2;"}]}]}, {"num": 10, "title": "Queries with aggregates (Part 1)", "folder": "lesson-10-aggregates-part-1", "intro": "Aggregate functions collapse many rows into one summary value: how many, how much in total, the average, the extremes. This part covers whole-table summaries; grouping those summaries per category comes next.", "concepts": [{"heading": "The five core aggregates", "blocks": [{"type": "p", "text": "COUNT counts rows, SUM adds values up, AVG averages them, and MIN and MAX pick the smallest and largest. Each takes a column (or * for COUNT) and returns a single value for the whole set of rows the query touches. Combined with WHERE, the summary covers only the filtered rows."}, {"type": "code", "text": "SELECT COUNT(*) FROM Movies;"}, {"type": "code", "text": "SELECT AVG(Length_minutes) FROM Movies;"}, {"type": "code", "text": "SELECT COUNT(*) FROM Movies\nWHERE Year > 2000;"}]}, {"heading": "COUNT(*) versus COUNT(column)", "blocks": [{"type": "p", "text": "This distinction matters as soon as NULLs exist. COUNT(*) counts every row, full stop. COUNT(Director) counts only rows where Director is not NULL. Comparing the two numbers instantly tells you how many records are incomplete. SUM and AVG likewise skip NULL values rather than treating them as zero."}, {"type": "code", "text": "SELECT COUNT(*) AS All_movies,\n       COUNT(Director) AS With_director\nFROM Movies;"}]}, {"heading": "Several summaries at once", "blocks": [{"type": "p", "text": "One query can return several aggregates side by side - longest and shortest movie in a single row, for example. The result is always one row for a whole-table aggregate, no matter how many rows went in."}, {"type": "code", "text": "SELECT MAX(Length_minutes) AS Longest,\n       MIN(Length_minutes) AS Shortest\nFROM Movies;"}]}]}, {"num": 11, "title": "Queries with aggregates (Part 2)", "folder": "lesson-11-aggregates-part-2", "intro": "Part 1 collapsed a whole table into one summary row. This part splits the rows into groups first - one group per director, per year, per rating - and then runs the aggregate inside each group, so the result has one summary row per group instead of one row overall.", "concepts": [{"heading": "GROUP BY: one summary row per group", "blocks": [{"type": "p", "text": "GROUP BY takes a column and buckets the rows by that column's values: every row with the same director lands in the same bucket. An aggregate in the SELECT list then summarises each bucket separately. So \"how many movies has each director made?\" is a count per bucket, not one count for the table."}, {"type": "code", "text": "SELECT Director, COUNT(*) AS Movies_made\nFROM Movies\nGROUP BY Director;"}, {"type": "p", "text": "The grouping column itself can (and usually should) appear in the SELECT list, because it labels each summary row. Other plain columns do not belong there - within a bucket there are many titles and years, so the database has no single value to show for them."}, {"type": "p", "text": "Grouping works on any column, and more than one aggregate can summarise the same buckets side by side:"}, {"type": "code", "text": "SELECT Year, COUNT(*) AS Movies_released,\n       AVG(Length_minutes) AS Average_length\nFROM Movies\nGROUP BY Year;"}]}, {"heading": "HAVING: filtering groups after summarising", "blocks": [{"type": "p", "text": "WHERE filters individual rows before any grouping happens, so it cannot test an aggregate - at WHERE time, the groups do not exist yet. HAVING fills that gap: it runs after GROUP BY and keeps or drops whole groups based on their summary values. \"Directors who have made more than one movie\" is a condition on a count, so it belongs in HAVING:"}, {"type": "code", "text": "SELECT Director, COUNT(*) AS Movies_made\nFROM Movies\nGROUP BY Director\nHAVING COUNT(*) > 1;"}, {"type": "p", "text": "A useful way to remember the split: WHERE asks \"should this row take part?\", HAVING asks \"should this group appear in the result?\". Both can appear in the same query - WHERE first trims the rows, then GROUP BY buckets what is left, then HAVING trims the buckets."}]}, {"heading": "Putting it together with ORDER BY", "blocks": [{"type": "p", "text": "Grouped results have no guaranteed order, so add ORDER BY when the order matters - sorting by the aggregate itself is common, for example busiest directors first. Aliases given in the SELECT list can be reused in ORDER BY:"}, {"type": "code", "text": "SELECT Director, COUNT(*) AS Movies_made\nFROM Movies\nWHERE Year > 2000\nGROUP BY Director\nHAVING COUNT(*) > 1\nORDER BY Movies_made DESC;"}, {"type": "p", "text": "Read top to bottom, that query says: take movies after 2000, bucket them by director, keep only directors with more than one such movie, and list the busiest first."}]}, {"heading": "Common mistakes", "blocks": [{"type": "list", "items": ["**Aggregate condition in WHERE** - `WHERE COUNT(*) > 1` fails, because WHERE runs before grouping. Move it to HAVING.", "**Plain column beside aggregates** - selecting Title alongside a GROUP BY Director summary asks for one title per bucket when the bucket holds many. Select the grouping column and aggregates only.", "**Forgetting GROUP BY** - `SELECT Director, COUNT(*) FROM Movies` without GROUP BY collapses everything into a single row; the director shown is arbitrary. If you want one row per director, the GROUP BY is what creates those rows.", "**HAVING without GROUP BY** - legal but rarely useful: the whole table is treated as one group, so HAVING just decides whether that single summary row appears."]}]}]}, {"num": 12, "title": "Order of execution of a query", "folder": "lesson-12-order-of-execution", "intro": "You write a query starting with SELECT, but the database does not run it in the order you wrote it. Each clause runs at its own step, and knowing that order explains half the errors beginners hit - why an alias works in one clause and fails in another, and why some conditions belong in WHERE while others belong in HAVING. You write SELECT first, but it runs fifth. Execution order: FROM/JOIN \u2192 WHERE \u2192 GROUP BY \u2192 HAVING \u2192 SELECT \u2192 DISTINCT \u2192 ORDER BY \u2192 LIMIT/OFFSET. That is why aliases created in SELECT cannot be used in WHERE (repeat the expression there) but work in ORDER BY, why aggregates cannot go in WHERE (groups do not exist yet \u2014 use HAVING), and why LIMIT slices the already-filtered, already-sorted result. Trace the clauses in execution order when predicting what a query returns.", "concepts": [{"heading": "The order clauses actually run", "blocks": [{"type": "p", "text": "Written order and execution order are different. The database works through a query roughly like this: **1. FROM / JOIN** - gather the rows from the table(s), combining joined tables. **2. WHERE** - throw away rows that do not match the condition. **3. GROUP BY** - bucket the surviving rows into groups. **4. HAVING** - throw away whole groups that do not match. **5. SELECT** - work out the output columns, expressions and aliases. **6. DISTINCT** - remove duplicate output rows. **7. ORDER BY** - sort what is left. **8. LIMIT / OFFSET** - keep only the requested slice."}, {"type": "p", "text": "So when you read a query, read it in execution order, not top to bottom: \"from these rows, keep these, group them, keep these groups, show these columns, sort, take the first few.\""}, {"type": "code", "text": "SELECT Director, COUNT(*) AS Movies_made\nFROM Movies\nWHERE Year > 2000\nGROUP BY Director\nHAVING COUNT(*) > 1\nORDER BY Movies_made DESC\nLIMIT 3;"}, {"type": "p", "text": "Execution: take all movies, keep only those after 2000, bucket by director, keep directors with more than one such movie, compute the count and name it Movies_made, sort busiest first, keep the top 3."}]}, {"heading": "Why aliases fail in WHERE but work in ORDER BY", "blocks": [{"type": "p", "text": "An alias is created in the SELECT step - step 5. WHERE runs at step 2, before the alias exists, so referring to it there is an error:"}, {"type": "code", "text": "-- Fails: Total_sales does not exist yet when WHERE runs\nSELECT Title, Domestic_sales + International_sales AS Total_sales\nFROM Movies\nJOIN BoxOffice ON Movies.Id = BoxOffice.Movie_id\nWHERE Total_sales > 500000000;"}, {"type": "p", "text": "The fix is to repeat the expression in WHERE, since WHERE can use the original columns. ORDER BY runs at step 7, after SELECT, so aliases are fair game there:"}, {"type": "code", "text": "SELECT Title, Domestic_sales + International_sales AS Total_sales\nFROM Movies\nJOIN BoxOffice ON Movies.Id = BoxOffice.Movie_id\nWHERE Domestic_sales + International_sales > 500000000\nORDER BY Total_sales DESC;"}]}, {"heading": "Why aggregates cannot go in WHERE", "blocks": [{"type": "p", "text": "COUNT, SUM, AVG and friends summarise groups, and groups are only formed at step 3 - after WHERE. So `WHERE COUNT(*) > 1` asks for a summary that does not exist yet. Conditions on aggregates belong in HAVING (step 4), which runs once the groups exist. Conditions on plain row values belong in WHERE (step 2), and putting them there is also faster: rows removed early never reach the grouping step."}]}, {"heading": "LIMIT comes last", "blocks": [{"type": "p", "text": "LIMIT is the final step, so it slices the already-filtered, already-sorted result. \"The 3 longest movies released after 2000\" works because WHERE removes the older movies first, ORDER BY sorts the survivors, and only then does LIMIT take 3:"}, {"type": "code", "text": "SELECT Title, Length_minutes\nFROM Movies\nWHERE Year > 2000\nORDER BY Length_minutes DESC\nLIMIT 3;"}, {"type": "p", "text": "Without ORDER BY, LIMIT just takes whichever rows happen to come first - the order is not guaranteed."}]}, {"heading": "Common mistakes", "blocks": [{"type": "list", "items": ["**Alias in WHERE** - the alias is born in SELECT, which runs after WHERE. Repeat the expression in WHERE instead.", "**Aggregate in WHERE** - groups do not exist yet at WHERE time. Move the condition to HAVING.", "**Row condition in HAVING** - legal in some databases, but wasteful and confusing: filter plain row values in WHERE so they are removed before grouping.", "**LIMIT without ORDER BY** - you get an arbitrary slice, not the top rows. Sort first, then limit.", "**Reading top to bottom** - SELECT is written first but runs fifth. Trace FROM \u2192 WHERE \u2192 GROUP BY \u2192 HAVING \u2192 SELECT \u2192 ORDER BY \u2192 LIMIT when predicting what a query returns."]}]}]}, {"num": 13, "title": "Inserting rows", "folder": "lesson-13-inserting-rows", "intro": "INSERT adds new rows: INSERT INTO table (columns) VALUES (values). Naming the columns is the safe habit \u2014 without a column list you must give every column in table order. One statement can insert many rows with comma-separated VALUES groups. Columns you omit get their default or NULL. INSERT INTO ... SELECT copies rows from a query. Watch out for unquoted text, column-count mismatches, values in the wrong order, and duplicate primary keys. Always SELECT the new row afterwards to confirm it landed.", "concepts": [{"heading": "The shape of an INSERT", "blocks": [{"type": "p", "text": "INSERT adds new rows: name the table, name the columns you are filling, then give the values in the same order. Naming the columns is the safe habit \u2014 without a column list you must give every column in table order."}, {"type": "code", "text": "INSERT INTO Movies (Id, Title, Director, Year, Length_minutes)\nVALUES (101, 'Inside Out', 'Pete Docter', 2015, 95);"}, {"type": "p", "text": "Text values need single quotes, numbers do not. Always SELECT the new row afterwards to confirm it landed."}]}, {"heading": "Many rows, omitted columns", "blocks": [{"type": "p", "text": "One statement can insert many rows with comma-separated VALUES groups. Columns you omit get their default or NULL."}, {"type": "code", "text": "INSERT INTO Movies (Id, Title, Director)\nVALUES (105, 'Soul', 'Pete Docter');\n-- Year and Length_minutes become NULL"}]}, {"heading": "INSERT INTO ... SELECT", "blocks": [{"type": "p", "text": "INSERT INTO ... SELECT copies rows from a query \u2014 the SELECT must return the same number of columns, in matching order. Watch out for unquoted text, column-count mismatches, values in the wrong order, and duplicate primary keys."}, {"type": "code", "text": "INSERT INTO Movies (Id, Title, Director, Year, Length_minutes)\nSELECT Id + 200, Title || ' (re-release)', Director, 2026, Length_minutes\nFROM Movies\nWHERE Id = 1;"}]}]}, {"num": 14, "title": "Updating rows", "folder": "lesson-14-updating-rows", "intro": "UPDATE changes rows that already exist: UPDATE table SET column = value WHERE condition. SET can assign several columns at once, and the new value can be an expression based on the current one, like Domestic_sales = Domestic_sales + 5000000. WHERE decides how many rows change - leave it out and every row in the table is updated, with no undo. Preview the rows with a SELECT using the same WHERE clause first. The WHERE condition can contain a subquery to pick rows by data in another table. Always SELECT the updated rows afterwards to confirm the change.", "concepts": [{"heading": "The shape of an UPDATE", "blocks": [{"type": "p", "text": "UPDATE changes rows that already exist: name the table, SET the column to its new value, and use WHERE to pick which rows change. Preview the rows with a SELECT using the same WHERE clause first, and always SELECT the updated rows afterwards to confirm the change."}, {"type": "code", "text": "UPDATE Movies\nSET Length_minutes = 96\nWHERE Id = 10;\nSELECT Id, Title, Length_minutes FROM Movies WHERE Id = 10;"}]}, {"heading": "Several columns and expressions", "blocks": [{"type": "p", "text": "SET can assign several columns at once, separated by commas. The new value can also be an expression based on the current one, so you can add to a value without knowing it first."}, {"type": "code", "text": "UPDATE Movies SET Year = 2007, Length_minutes = 111 WHERE Id = 8;\nUPDATE BoxOffice SET Domestic_sales = Domestic_sales + 5000000 WHERE Movie_id = 9;"}]}, {"heading": "WHERE decides how many rows change", "blocks": [{"type": "p", "text": "WHERE decides how many rows change - leave it out and every row in the table is updated, with no undo. A condition like Id IN (1, 2, 3) updates several rows in one statement, and the WHERE condition can contain a subquery to pick rows by data in another table."}, {"type": "code", "text": "UPDATE Movies SET Length_minutes = Length_minutes + 2 WHERE Id IN (1, 2, 3);\nUPDATE BoxOffice SET Rating = Rating + 0.1\nWHERE Movie_id = (SELECT Id FROM Movies WHERE Title = 'Up');"}]}]}], "questions": [{"id": "l1q1", "lesson": 1, "lessonTitle": "SELECT queries 101", "n": 1, "difficulty": "Easy", "title": "Every column, every movie", "prompt": "Show every column of every movie.", "answer": "SELECT * FROM Movies;", "hint": "The asterisk asks for every column.", "mine": true}, {"id": "l1q2", "lesson": 1, "lessonTitle": "SELECT queries 101", "n": 2, "difficulty": "Easy", "title": "Title and year", "prompt": "Show only the title and year of every movie.", "answer": "SELECT Title, Year FROM Movies;", "hint": "Name exactly the columns asked for, in the order asked, after SELECT.", "mine": true}, {"id": "l1q3", "lesson": 1, "lessonTitle": "SELECT queries 101", "n": 3, "difficulty": "Easy", "title": "Title and director", "prompt": "Show only the title and director of every movie.", "answer": "SELECT Title, Director FROM Movies;", "hint": "Name exactly the columns asked for, in the order asked, after SELECT.", "mine": true}, {"id": "l1q4", "lesson": 1, "lessonTitle": "SELECT queries 101", "n": 4, "difficulty": "Easy", "title": "Director first", "prompt": "Show the director and year of every movie, director first.", "answer": "SELECT Director, Year FROM Movies;", "hint": "Name exactly the columns asked for, in the order asked, after SELECT.", "mine": false}, {"id": "l1q5", "lesson": 1, "lessonTitle": "SELECT queries 101", "n": 5, "difficulty": "Easy", "title": "Title, year, length", "prompt": "Show the title, year and length of every movie.", "answer": "SELECT Title, Year, Length_minutes FROM Movies;", "hint": "Name exactly the columns asked for, in the order asked, after SELECT.", "mine": false}, {"id": "l2q1", "lesson": 2, "lessonTitle": "Queries with constraints (Part 1)", "n": 1, "difficulty": "Easy", "title": "Released in 2000 or later", "prompt": "Find the titles of movies released in 2000 or later.", "answer": "SELECT Title FROM Movies\nWHERE Year >= 2000;", "hint": "Filter rows with WHERE; text values go in single quotes, numbers don't.", "mine": true}, {"id": "l2q2", "lesson": 2, "lessonTitle": "Queries with constraints (Part 1)", "n": 2, "difficulty": "Easy", "title": "Directed by John Lasseter", "prompt": "Find the titles of movies directed by John Lasseter.", "answer": "SELECT Title FROM Movies\nWHERE Director = 'John Lasseter';", "hint": "Filter rows with WHERE; text values go in single quotes, numbers don't.", "mine": true}, {"id": "l2q3", "lesson": 2, "lessonTitle": "Queries with constraints (Part 1)", "n": 3, "difficulty": "Easy", "title": "Long and not too new", "prompt": "Find the titles of movies longer than 120 minutes and released in 2010 or earlier.", "answer": "SELECT Title FROM Movies\nWHERE Length_minutes > 120 AND Year <= 2010;", "hint": "Filter rows with WHERE; text values go in single quotes, numbers don't.", "mine": true}, {"id": "l2q4", "lesson": 2, "lessonTitle": "Queries with constraints (Part 1)", "n": 4, "difficulty": "Easy", "title": "Not Andrew Stanton", "prompt": "Find the titles of movies NOT directed by Andrew Stanton.", "answer": "SELECT Title FROM Movies\nWHERE Director != 'Andrew Stanton';", "hint": "Filter rows with WHERE; text values go in single quotes, numbers don't.", "mine": false}, {"id": "l2q5", "lesson": 2, "lessonTitle": "Queries with constraints (Part 1)", "n": 5, "difficulty": "Easy", "title": "Between 2000 and 2010", "prompt": "Find the titles of movies released between 2000 and 2010, including both years.", "answer": "SELECT Title FROM Movies\nWHERE Year BETWEEN 2000 AND 2010;", "hint": "BETWEEN includes both end values.", "mine": false}, {"id": "l2q6", "lesson": 2, "lessonTitle": "Queries with constraints (Part 1)", "n": 6, "difficulty": "Easy", "title": "Three release years", "prompt": "Find the titles of movies released in 1995, 1999 or 2003.", "answer": "SELECT Title FROM Movies\nWHERE Year IN (1995, 1999, 2003);", "hint": "IN takes a comma-separated list in parentheses.", "mine": false}, {"id": "l3q1", "lesson": 3, "lessonTitle": "Queries with constraints (Part 2)", "n": 1, "difficulty": "Easy", "title": "Title contains Toy Story", "prompt": "Find the titles of movies whose title contains 'Toy Story'.", "answer": "SELECT Title FROM Movies\nWHERE Title LIKE '%TOY Story%';", "hint": "In LIKE patterns, % means any run of characters \u2014 place it where the unknown part is.", "mine": true}, {"id": "l3q2", "lesson": 3, "lessonTitle": "Queries with constraints (Part 2)", "n": 2, "difficulty": "Easy", "title": "Between 2000 and 2005", "prompt": "Find the titles of movies released between 2000 and 2005, including both years.", "answer": "SELECT Title FROM Movies\nWHERE Year BETWEEN 2000 AND 2005;", "hint": "BETWEEN includes both end values.", "mine": true}, {"id": "l3q3", "lesson": 3, "lessonTitle": "Queries with constraints (Part 2)", "n": 3, "difficulty": "Easy", "title": "2010, 2007 or 2011", "prompt": "Find the titles of movies released in 2010, 2007 or 2011.", "answer": "SELECT Title FROM Movies\nWHERE Year IN (2010, 2007, 2011);", "hint": "IN takes a comma-separated list in parentheses.", "mine": true}, {"id": "l3q4", "lesson": 3, "lessonTitle": "Queries with constraints (Part 2)", "n": 4, "difficulty": "Easy", "title": "Starts with T", "prompt": "Find the titles of movies whose title starts with the letter T.", "answer": "SELECT Title FROM Movies\nWHERE Title LIKE 'T%';", "hint": "In LIKE patterns, % means any run of characters \u2014 place it where the unknown part is.", "mine": false}, {"id": "l3q5", "lesson": 3, "lessonTitle": "Queries with constraints (Part 2)", "n": 5, "difficulty": "Easy", "title": "Ends with s", "prompt": "Find the titles of movies whose title ends with the letter s.", "answer": "SELECT Title FROM Movies\nWHERE Title LIKE '%s';", "hint": "In LIKE patterns, % means any run of characters \u2014 place it where the unknown part is.", "mine": false}, {"id": "l3q6", "lesson": 3, "lessonTitle": "Queries with constraints (Part 2)", "n": 6, "difficulty": "Easy", "title": "Director contains 'son'", "prompt": "Find the titles of movies whose director's name contains 'son'.", "answer": "SELECT Title FROM Movies\nWHERE Director LIKE '%son%';", "hint": "In LIKE patterns, % means any run of characters \u2014 place it where the unknown part is.", "mine": false}, {"id": "l4q1", "lesson": 4, "lessonTitle": "Filtering and sorting query results", "n": 1, "difficulty": "Medium", "title": "5 newest movies", "prompt": "Find the 5 newest movies (title and year).", "answer": "SELECT Title, Year FROM Movies\nORDER BY Year DESC\nLIMIT 5;", "hint": "ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first. Sort first, then LIMIT keeps just the top rows.", "mine": false}, {"id": "l4q2", "lesson": 4, "lessonTitle": "Filtering and sorting query results", "n": 2, "difficulty": "Medium", "title": "5 longest movies", "prompt": "Find the 5 longest movies (title and length).", "answer": "SELECT Title, Length_minutes FROM Movies\nORDER BY Length_minutes DESC\nLIMIT 5;", "hint": "ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first. Sort first, then LIMIT keeps just the top rows.", "mine": false}, {"id": "l4q3", "lesson": 4, "lessonTitle": "Filtering and sorting query results", "n": 3, "difficulty": "Medium", "title": "Directors A to Z", "prompt": "List the distinct directors, sorted A to Z.", "answer": "SELECT DISTINCT Director FROM Movies\nORDER BY Director ASC;", "hint": "DISTINCT collapses repeated values to one row each. ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first.", "mine": false}, {"id": "l4q4", "lesson": 4, "lessonTitle": "Filtering and sorting query results", "n": 4, "difficulty": "Medium", "title": "3 shortest movies", "prompt": "Find the 3 shortest movies (title and length).", "answer": "SELECT Title, Length_minutes FROM Movies\nORDER BY Length_minutes ASC\nLIMIT 3;", "hint": "ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first. Sort first, then LIMIT keeps just the top rows.", "mine": false}, {"id": "l4q5", "lesson": 4, "lessonTitle": "Filtering and sorting query results", "n": 5, "difficulty": "Hard", "title": "Second page by year", "prompt": "Show the second page of movies by year, newest first, 5 per page (title and year).", "answer": "SELECT Title, Year FROM Movies\nORDER BY Year DESC\nLIMIT 5 OFFSET 5;", "hint": "ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first. LIMIT caps the page size and OFFSET skips the rows before it.", "mine": false}, {"id": "l4q6", "lesson": 4, "lessonTitle": "Filtering and sorting query results", "n": 6, "difficulty": "Hard", "title": "Distinct years, newest first", "prompt": "List the distinct release years, newest first.", "answer": "SELECT DISTINCT Year FROM Movies\nORDER BY Year DESC;", "hint": "DISTINCT collapses repeated values to one row each. ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first.", "mine": false}, {"id": "l5q1", "lesson": 5, "lessonTitle": "Simple SELECT queries (review)", "n": 1, "difficulty": "Medium", "title": "After 2005, newest first", "prompt": "Find movies released after 2005 (title and year), newest first.", "answer": "SELECT Title, Year FROM Movies\nWHERE Year > 2005\nORDER BY Year DESC;", "hint": "ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first.", "mine": false}, {"id": "l5q2", "lesson": 5, "lessonTitle": "Simple SELECT queries (review)", "n": 2, "difficulty": "Medium", "title": "Longest before 2000", "prompt": "Find the single longest movie released before 2000 (title and length).", "answer": "SELECT Title, Length_minutes FROM Movies\nWHERE Year < 2000\nORDER BY Length_minutes DESC\nLIMIT 1;", "hint": "ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first. Sort first, then LIMIT keeps just the top rows.", "mine": false}, {"id": "l5q3", "lesson": 5, "lessonTitle": "Simple SELECT queries (review)", "n": 3, "difficulty": "Medium", "title": "Brad Bird, oldest first", "prompt": "Find Brad Bird's movies (title and year), oldest first.", "answer": "SELECT Title, Year FROM Movies\nWHERE Director = 'Brad Bird'\nORDER BY Year ASC;", "hint": "ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first.", "mine": false}, {"id": "l5q4", "lesson": 5, "lessonTitle": "Simple SELECT queries (review)", "n": 4, "difficulty": "Medium", "title": "'Story' titles, oldest first", "prompt": "Find movies with 'Story' in the title (title and year), oldest first.", "answer": "SELECT Title, Year FROM Movies\nWHERE Title LIKE '%Story%'\nORDER BY Year ASC;", "hint": "In LIKE patterns, % means any run of characters \u2014 place it where the unknown part is. ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first.", "mine": false}, {"id": "l5q5", "lesson": 5, "lessonTitle": "Simple SELECT queries (review)", "n": 5, "difficulty": "Hard", "title": "Shortest of the 2010s+", "prompt": "Find the 3 shortest movies released in 2010 or later (title, year and length).", "answer": "SELECT Title, Year, Length_minutes FROM Movies\nWHERE Year >= 2010\nORDER BY Length_minutes ASC\nLIMIT 3;", "hint": "ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first. Sort first, then LIMIT keeps just the top rows.", "mine": false}, {"id": "l6q1", "lesson": 6, "lessonTitle": "Multi-table queries with JOINs", "n": 1, "difficulty": "Medium", "title": "Title with domestic sales", "prompt": "Show each movie's title with its domestic sales.", "answer": "SELECT Movies.Title, BoxOffice.Domestic_sales\nFROM Movies\nINNER JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id;", "hint": "Join on Movies.Id = BoxOffice.Movie_id, and qualify columns as Table.Column.", "mine": false}, {"id": "l6q2", "lesson": 6, "lessonTitle": "Multi-table queries with JOINs", "n": 2, "difficulty": "Medium", "title": "Rated above 8", "prompt": "Show the title and rating of movies rated above 8.", "answer": "SELECT Movies.Title, BoxOffice.Rating\nFROM Movies\nINNER JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id\nWHERE BoxOffice.Rating > 8;", "hint": "Join on Movies.Id = BoxOffice.Movie_id, and qualify columns as Table.Column.", "mine": false}, {"id": "l6q3", "lesson": 6, "lessonTitle": "Multi-table queries with JOINs", "n": 3, "difficulty": "Medium", "title": "Biggest international sales", "prompt": "Show title and international sales, biggest international sales first.", "answer": "SELECT Movies.Title, BoxOffice.International_sales\nFROM Movies\nINNER JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id\nORDER BY BoxOffice.International_sales DESC;", "hint": "Join on Movies.Id = BoxOffice.Movie_id, and qualify columns as Table.Column. ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first.", "mine": false}, {"id": "l6q4", "lesson": 6, "lessonTitle": "Multi-table queries with JOINs", "n": 4, "difficulty": "Medium", "title": "Over $200M domestic", "prompt": "Show title and domestic sales for movies that earned over 200 million domestically.", "answer": "SELECT Movies.Title, BoxOffice.Domestic_sales\nFROM Movies\nINNER JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id\nWHERE BoxOffice.Domestic_sales > 200000000;", "hint": "Join on Movies.Id = BoxOffice.Movie_id, and qualify columns as Table.Column.", "mine": false}, {"id": "l6q5", "lesson": 6, "lessonTitle": "Multi-table queries with JOINs", "n": 5, "difficulty": "Hard", "title": "Rated 8.5 or higher", "prompt": "Show director, title and rating for movies rated 8.5 or higher, best rating first.", "answer": "SELECT Movies.Director, Movies.Title, BoxOffice.Rating\nFROM Movies\nINNER JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id\nWHERE BoxOffice.Rating >= 8.5\nORDER BY BoxOffice.Rating DESC;", "hint": "Join on Movies.Id = BoxOffice.Movie_id, and qualify columns as Table.Column. ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first.", "mine": false}, {"id": "l7q1", "lesson": 7, "lessonTitle": "OUTER JOINs", "n": 1, "difficulty": "Medium", "title": "Every movie, rating or not", "prompt": "List every movie title with its rating, keeping movies that have no box office row.", "answer": "SELECT Movies.Title, BoxOffice.Rating\nFROM Movies\nLEFT JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id;", "hint": "LEFT JOIN keeps every movie even without a BoxOffice partner; then look at which side can be NULL.", "mine": false}, {"id": "l7q2", "lesson": 7, "lessonTitle": "OUTER JOINs", "n": 2, "difficulty": "Medium", "title": "Movies with no box office", "prompt": "Find the titles of movies that have NO box office row at all.", "answer": "SELECT Movies.Title\nFROM Movies\nLEFT JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id\nWHERE BoxOffice.Movie_id IS NULL;", "hint": "LEFT JOIN keeps every movie even without a BoxOffice partner; then look at which side can be NULL. Test missing data with IS NULL \u2014 never with = NULL.", "mine": false}, {"id": "l7q3", "lesson": 7, "lessonTitle": "OUTER JOINs", "n": 3, "difficulty": "Medium", "title": "All movies A to Z", "prompt": "List every movie title with its domestic sales, sorted by title A to Z, keeping unmatched movies.", "answer": "SELECT Movies.Title, BoxOffice.Domestic_sales\nFROM Movies\nLEFT JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id\nORDER BY Movies.Title ASC;", "hint": "LEFT JOIN keeps every movie even without a BoxOffice partner; then look at which side can be NULL. ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first.", "mine": false}, {"id": "l7q4", "lesson": 7, "lessonTitle": "OUTER JOINs", "n": 4, "difficulty": "Medium", "title": "Protect the BoxOffice side", "prompt": "List every box office row's movie id and rating with the movie title where one exists (protect the BoxOffice side).", "answer": "SELECT BoxOffice.Movie_id, BoxOffice.Rating, Movies.Title\nFROM Movies\nRIGHT JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id;", "hint": "RIGHT JOIN protects every BoxOffice row; movies without a match show NULL.", "mine": false}, {"id": "l7q5", "lesson": 7, "lessonTitle": "OUTER JOINs", "n": 5, "difficulty": "Hard", "title": "Keep unmatched rows both sides", "prompt": "List all movies and all box office rows together, keeping unmatched rows from both sides (title and rating).", "answer": "SELECT Movies.Title, BoxOffice.Rating\nFROM Movies\nFULL OUTER JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id;", "hint": "FULL OUTER JOIN keeps unmatched rows from both tables \u2014 unmatched cells come back NULL.", "mine": false}, {"id": "l8q1", "lesson": 8, "lessonTitle": "A short note on NULLs", "n": 1, "difficulty": "Medium", "title": "Director not recorded", "prompt": "Find the titles of movies whose director is not recorded.", "answer": "SELECT Title FROM Movies\nWHERE Director IS NULL;", "hint": "Test missing data with IS NULL \u2014 never with = NULL.", "mine": false}, {"id": "l8q2", "lesson": 8, "lessonTitle": "A short note on NULLs", "n": 2, "difficulty": "Medium", "title": "Director recorded", "prompt": "Find the titles of movies whose director is recorded.", "answer": "SELECT Title FROM Movies\nWHERE Director IS NOT NULL;", "hint": "Test missing data with IS NOT NULL \u2014 never with = NULL.", "mine": false}, {"id": "l8q3", "lesson": 8, "lessonTitle": "A short note on NULLs", "n": 3, "difficulty": "Medium", "title": "Rating missing", "prompt": "Find the movie ids of box office rows whose rating is missing.", "answer": "SELECT Movie_id FROM BoxOffice\nWHERE Rating IS NULL;", "hint": "Test missing data with IS NULL \u2014 never with = NULL.", "mine": false}, {"id": "l8q4", "lesson": 8, "lessonTitle": "A short note on NULLs", "n": 4, "difficulty": "Medium", "title": "Known length over 100", "prompt": "Find titles of movies with a recorded length over 100 minutes.", "answer": "SELECT Title FROM Movies\nWHERE Length_minutes IS NOT NULL\n  AND Length_minutes > 100;", "hint": "Test missing data with IS NOT NULL \u2014 never with = NULL.", "mine": false}, {"id": "l8q5", "lesson": 8, "lessonTitle": "A short note on NULLs", "n": 5, "difficulty": "Hard", "title": "'Unknown' fallback director", "prompt": "Show every title with its director, displaying 'Unknown' when the director is missing.", "answer": "SELECT Title,\n       COALESCE(Director, 'Unknown') AS Director_name\nFROM Movies;", "hint": "COALESCE returns the first non-NULL value you give it.", "mine": false}, {"id": "l9q1", "lesson": 9, "lessonTitle": "Queries with expressions", "n": 1, "difficulty": "Hard", "title": "Length in hours", "prompt": "Show each title with its length converted to hours.", "answer": "SELECT Title,\n       Length_minutes / 60.0 AS Length_hours\nFROM Movies;", "hint": "Divide by 60.0 (not 60) so the fraction survives.", "mine": false}, {"id": "l9q2", "lesson": 9, "lessonTitle": "Queries with expressions", "n": 2, "difficulty": "Hard", "title": "Total sales", "prompt": "Show each title with its total sales (domestic plus international).", "answer": "SELECT Movies.Title,\n       BoxOffice.Domestic_sales + BoxOffice.International_sales AS Total_sales\nFROM Movies\nINNER JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id;", "hint": "Join on Movies.Id = BoxOffice.Movie_id, and qualify columns as Table.Column.", "mine": false}, {"id": "l9q3", "lesson": 9, "lessonTitle": "Queries with expressions", "n": 3, "difficulty": "Hard", "title": "'Title (Year)' label", "prompt": "Show a label for each movie in the form 'Title (Year)'.", "answer": "SELECT Title || ' (' || Year || ')' AS Label\nFROM Movies;", "hint": "Glue text together with the || operator, and name the result with AS.", "mine": false}, {"id": "l9q4", "lesson": 9, "lessonTitle": "Queries with expressions", "n": 4, "difficulty": "Hard", "title": "Longer than 2 hours", "prompt": "Find titles of movies longer than 2 hours, expressing the condition in hours.", "answer": "SELECT Title FROM Movies\nWHERE Length_minutes / 60.0 > 2;", "hint": "Divide by 60.0 (not 60) so the fraction survives.", "mine": false}, {"id": "l9q5", "lesson": 9, "lessonTitle": "Queries with expressions", "n": 5, "difficulty": "Hard", "title": "Domestic sales in millions", "prompt": "Show each title with its domestic sales expressed in millions.", "answer": "SELECT Movies.Title,\n       BoxOffice.Domestic_sales / 1000000.0 AS Domestic_millions\nFROM Movies\nINNER JOIN BoxOffice\n  ON Movies.Id = BoxOffice.Movie_id;", "hint": "Join on Movies.Id = BoxOffice.Movie_id, and qualify columns as Table.Column. Divide by 1000000.0 to express the value in millions.", "mine": false}, {"id": "l10q1", "lesson": 10, "lessonTitle": "Queries with aggregates (Part 1)", "n": 1, "difficulty": "Hard", "title": "Count all movies", "prompt": "Count how many movies are in the table.", "answer": "SELECT COUNT(*) FROM Movies;", "hint": "An aggregate collapses the matching rows into a single summary value.", "mine": false}, {"id": "l10q2", "lesson": 10, "lessonTitle": "Queries with aggregates (Part 1)", "n": 2, "difficulty": "Hard", "title": "Count recorded directors", "prompt": "Count how many movies have a director recorded.", "answer": "SELECT COUNT(Director) FROM Movies;", "hint": "An aggregate collapses the matching rows into a single summary value.", "mine": false}, {"id": "l10q3", "lesson": 10, "lessonTitle": "Queries with aggregates (Part 1)", "n": 3, "difficulty": "Hard", "title": "Average length", "prompt": "Find the average movie length in minutes.", "answer": "SELECT AVG(Length_minutes) FROM Movies;", "hint": "An aggregate collapses the matching rows into a single summary value.", "mine": false}, {"id": "l10q4", "lesson": 10, "lessonTitle": "Queries with aggregates (Part 1)", "n": 4, "difficulty": "Hard", "title": "Longest and shortest", "prompt": "Find the longest and shortest movie lengths in one query.", "answer": "SELECT MAX(Length_minutes) AS Longest,\n       MIN(Length_minutes) AS Shortest\nFROM Movies;", "hint": "An aggregate collapses the matching rows into a single summary value.", "mine": false}, {"id": "l10q5", "lesson": 10, "lessonTitle": "Queries with aggregates (Part 1)", "n": 5, "difficulty": "Hard", "title": "Total domestic sales", "prompt": "Find the total domestic sales across all box office rows.", "answer": "SELECT SUM(Domestic_sales) FROM BoxOffice;", "hint": "An aggregate collapses the matching rows into a single summary value.", "mine": false}, {"id": "l10q6", "lesson": 10, "lessonTitle": "Queries with aggregates (Part 1)", "n": 6, "difficulty": "Hard", "title": "Count after 2000", "prompt": "Count how many movies were released after 2000.", "answer": "SELECT COUNT(*) FROM Movies\nWHERE Year > 2000;", "hint": "An aggregate collapses the matching rows into a single summary value.", "mine": false}, {"id": "l11q1", "lesson": 11, "lessonTitle": "Queries with aggregates (Part 2)", "n": 1, "difficulty": "Hard", "title": "Movies per director", "prompt": "For each director, count how many movies they have made.", "answer": "SELECT Director, COUNT(*) AS Movies_made\nFROM Movies\nGROUP BY Director;", "hint": "Bucket rows with GROUP BY first; the aggregate then runs inside each bucket.", "mine": false}, {"id": "l11q2", "lesson": 11, "lessonTitle": "Queries with aggregates (Part 2)", "n": 2, "difficulty": "Hard", "title": "Per year: count + average", "prompt": "For each year, count how many movies were released and find the average length of those movies.", "answer": "SELECT Year, COUNT(*) AS Movies_released,\n       AVG(Length_minutes) AS Average_length\nFROM Movies\nGROUP BY Year;", "hint": "Bucket rows with GROUP BY first; the aggregate then runs inside each bucket.", "mine": false}, {"id": "l11q3", "lesson": 11, "lessonTitle": "Queries with aggregates (Part 2)", "n": 3, "difficulty": "Hard", "title": "Directors with 2+ movies", "prompt": "Find the directors who have made more than one movie, showing each director and their movie count.", "answer": "SELECT Director, COUNT(*) AS Movies_made\nFROM Movies\nGROUP BY Director\nHAVING COUNT(*) > 1;", "hint": "Bucket rows with GROUP BY first; the aggregate then runs inside each bucket. The condition tests an aggregate, so it belongs in HAVING, not WHERE.", "mine": false}, {"id": "l11q4", "lesson": 11, "lessonTitle": "Queries with aggregates (Part 2)", "n": 4, "difficulty": "Hard", "title": "Total minutes per director", "prompt": "For each director, find the total length in minutes of all their movies, longest total first.", "answer": "SELECT Director, SUM(Length_minutes) AS Total_minutes\nFROM Movies\nGROUP BY Director\nORDER BY Total_minutes DESC;", "hint": "Bucket rows with GROUP BY first; the aggregate then runs inside each bucket. ORDER BY sorts the survivors; DESC is biggest/newest first, ASC smallest/oldest first.", "mine": false}, {"id": "l11q5", "lesson": 11, "lessonTitle": "Queries with aggregates (Part 2)", "n": 5, "difficulty": "Hard", "title": "Busy directors after 2000", "prompt": "Considering only movies released after 2000, find the directors with more than one such movie, busiest first.", "answer": "SELECT Director, COUNT(*) AS Movies_made\nFROM Movies\nWHERE Year > 2000\nGROUP BY Director\nHAVING COUNT(*) > 1\nORDER BY Movies_made DESC;", "hint": "Bucket rows with GROUP BY first; the aggregate then runs inside each bucket. The condition tests an aggregate, so it belongs in HAVING, not WHERE.", "mine": false}, {"id": "l11q6", "lesson": 11, "lessonTitle": "Queries with aggregates (Part 2)", "n": 6, "difficulty": "Hard", "title": "Average sales per rating", "prompt": "Group the box office rows by rating and show the average domestic sales for each rating, keeping only ratings whose average domestic sales are over 100000000.", "answer": "SELECT Rating, AVG(Domestic_sales) AS Average_domestic_sales\nFROM BoxOffice\nGROUP BY Rating\nHAVING AVG(Domestic_sales) > 100000000;", "hint": "Bucket rows with GROUP BY first; the aggregate then runs inside each bucket. The condition tests an aggregate, so it belongs in HAVING, not WHERE.", "mine": false}, {"id": "L12-01", "lesson": 12, "lessonTitle": "Order of execution of a query", "n": 1, "difficulty": "Medium", "title": "Length in hours, alias in ORDER BY", "prompt": "Show each movie's title and its length in hours (Length_minutes divided by 60.0) aliased as Length_hours, longest first, using the alias in ORDER BY. Keep only the 5 longest.", "answer": "SELECT Title, Length_minutes / 60.0 AS Length_hours\nFROM Movies\nORDER BY Length_hours DESC\nLIMIT 5;", "hint": "ORDER BY runs after SELECT, so the alias already exists there. LIMIT runs last.", "mine": false}, {"id": "L12-02", "lesson": 12, "lessonTitle": "Order of execution of a query", "n": 2, "difficulty": "Medium", "title": "Filter rows before grouping", "prompt": "Considering only movies released after 2000, find each director's average movie length. The year filter must remove rows before grouping.", "answer": "SELECT Director, AVG(Length_minutes) AS Average_length\nFROM Movies\nWHERE Year > 2000\nGROUP BY Director;", "hint": "WHERE runs before GROUP BY, so old movies never enter a group.", "mine": false}, {"id": "L12-03", "lesson": 12, "lessonTitle": "Order of execution of a query", "n": 3, "difficulty": "Medium", "title": "Ratings with more than one movie", "prompt": "Group the box office rows by rating, keep only ratings with more than one movie, and show each rating with its movie count aliased as Movies_rated, most common rating first.", "answer": "SELECT Rating, COUNT(*) AS Movies_rated\nFROM BoxOffice\nGROUP BY Rating\nHAVING COUNT(*) > 1\nORDER BY Movies_rated DESC;", "hint": "The count condition is on a group, so it belongs in HAVING, not WHERE.", "mine": false}, {"id": "L12-04", "lesson": 12, "lessonTitle": "Order of execution of a query", "n": 4, "difficulty": "Easy", "title": "Three longest after 2000", "prompt": "Find the titles and lengths of the 3 longest movies released after 2000, longest first.", "answer": "SELECT Title, Length_minutes\nFROM Movies\nWHERE Year > 2000\nORDER BY Length_minutes DESC\nLIMIT 3;", "hint": "WHERE filters, ORDER BY sorts, LIMIT slices \u2014 in that order.", "mine": false}, {"id": "L12-05", "lesson": 12, "lessonTitle": "Order of execution of a query", "n": 5, "difficulty": "Easy", "title": "Each director once, A to Z", "prompt": "List each director once, in alphabetical order.", "answer": "SELECT DISTINCT Director\nFROM Movies\nORDER BY Director ASC;", "hint": "DISTINCT removes duplicates after SELECT; ORDER BY sorts what remains.", "mine": false}, {"id": "L12-06", "lesson": 12, "lessonTitle": "Order of execution of a query", "n": 6, "difficulty": "Hard", "title": "Full pipeline: top directors by domestic sales", "prompt": "Considering only movies rated 8.0 or higher, find each director's total domestic sales aliased as Total_domestic, keep only directors whose total is over 200000000, richest first, top 3 only.", "answer": "SELECT Director, SUM(Domestic_sales) AS Total_domestic\nFROM Movies\nJOIN BoxOffice ON Movies.Id = BoxOffice.Movie_id\nWHERE Rating >= 8.0\nGROUP BY Director\nHAVING SUM(Domestic_sales) > 200000000\nORDER BY Total_domestic DESC\nLIMIT 3;", "hint": "JOIN first, WHERE on rating, GROUP BY director, HAVING on the sum, ORDER BY the alias, LIMIT last.", "mine": false}, {"id": "L13-01", "lesson": 13, "lessonTitle": "Inserting rows", "n": 1, "difficulty": "Easy", "title": "Insert one movie, columns named", "prompt": "Insert a new movie with Id 101, title 'Inside Out', director 'Pete Docter', year 2015 and length 95 minutes, naming every column. Then select the new row to prove it landed.", "answer": "INSERT INTO Movies (Id, Title, Director, Year, Length_minutes) VALUES (101, 'Inside Out', 'Pete Docter', 2015, 95);\nSELECT Id, Title, Director, Year, Length_minutes FROM Movies WHERE Id = 101;", "hint": "INSERT INTO table (columns) VALUES (values); then SELECT the row back by its Id.", "mine": false}, {"id": "L13-02", "lesson": 13, "lessonTitle": "Inserting rows", "n": 2, "difficulty": "Easy", "title": "Insert one movie, positional values", "prompt": "Insert a new movie with Id 102, title 'Coco', director 'Lee Unkrich', year 2017 and length 105 minutes, without naming the columns (positional values). Then select the new row to prove it landed.", "answer": "INSERT INTO Movies VALUES (102, 'Coco', 'Lee Unkrich', 2017, 105);\nSELECT Id, Title, Director, Year, Length_minutes FROM Movies WHERE Id = 102;", "hint": "No column list means a value for every column, in the table's own order.", "mine": false}, {"id": "L13-03", "lesson": 13, "lessonTitle": "Inserting rows", "n": 3, "difficulty": "Medium", "title": "Insert two movies in one statement", "prompt": "In a single INSERT statement, add two movies: Id 103, 'Onward', 'Dan Scanlon', 2020, 102 minutes; and Id 104, 'Luca', 'Enrico Casarosa', 2021, 95 minutes. Then select both new rows in Id order to prove they landed.", "answer": "INSERT INTO Movies (Id, Title, Director, Year, Length_minutes) VALUES (103, 'Onward', 'Dan Scanlon', 2020, 102), (104, 'Luca', 'Enrico Casarosa', 2021, 95);\nSELECT Id, Title, Director, Year, Length_minutes FROM Movies WHERE Id IN (103, 104) ORDER BY Id ASC;", "hint": "Separate the VALUES groups with a comma - one statement, two rows.", "mine": false}, {"id": "L13-04", "lesson": 13, "lessonTitle": "Inserting rows", "n": 4, "difficulty": "Medium", "title": "Insert with omitted columns (NULLs)", "prompt": "Insert a movie with only Id 105, title 'Soul' and director 'Pete Docter', leaving Year and Length_minutes out so they become NULL. Then select the new row to prove it landed.", "answer": "INSERT INTO Movies (Id, Title, Director) VALUES (105, 'Soul', 'Pete Docter');\nSELECT Id, Title, Director, Year, Length_minutes FROM Movies WHERE Id = 105;", "hint": "Columns you leave out of the list get their default, or NULL.", "mine": false}, {"id": "L13-05", "lesson": 13, "lessonTitle": "Inserting rows", "n": 5, "difficulty": "Medium", "title": "Insert a movie and its box office row", "prompt": "Insert the movie Id 101, 'Inside Out', 'Pete Docter', 2015, 95 minutes, then insert its BoxOffice row: movie 101, rating 8.1, domestic sales 356461711, international sales 501547979. Then select the movie's title together with its rating to prove both landed.", "answer": "INSERT INTO Movies (Id, Title, Director, Year, Length_minutes) VALUES (101, 'Inside Out', 'Pete Docter', 2015, 95);\nINSERT INTO BoxOffice (Movie_id, Rating, Domestic_sales, International_sales) VALUES (101, 8.1, 356461711, 501547979);\nSELECT Movies.Title, BoxOffice.Rating FROM Movies JOIN BoxOffice ON Movies.Id = BoxOffice.Movie_id WHERE Movies.Id = 101;", "hint": "Two INSERTs, one per table, then a JOIN SELECT to show title + rating.", "mine": false}, {"id": "L13-06", "lesson": 13, "lessonTitle": "Inserting rows", "n": 6, "difficulty": "Hard", "title": "Insert from a SELECT (re-release)", "prompt": "Using INSERT INTO ... SELECT, add a re-release of the movie with Id 1: new Id 201 (Id + 200), title with ' (re-release)' appended, same director and length, year 2026. Then select the new row to prove it landed.", "answer": "INSERT INTO Movies (Id, Title, Director, Year, Length_minutes) SELECT Id + 200, Title || ' (re-release)', Director, 2026, Length_minutes FROM Movies WHERE Id = 1;\nSELECT Id, Title, Director, Year, Length_minutes FROM Movies WHERE Id = 201;", "hint": "The SELECT must return the same number of columns, in matching order. || joins text.", "mine": false}, {"id": "L14-01", "lesson": 14, "lessonTitle": "Updating rows", "n": 1, "difficulty": "Easy", "title": "Update one column of one movie", "prompt": "The length of the movie with Id 10 ('Up') was recorded wrong. Set its Length_minutes to 96. Then select its Id, title and length to prove the change.", "answer": "UPDATE Movies SET Length_minutes = 96 WHERE Id = 10;\nSELECT Id, Title, Length_minutes FROM Movies WHERE Id = 10;", "hint": "UPDATE table SET column = value WHERE condition; then SELECT the row back.", "mine": false}, {"id": "L14-02", "lesson": 14, "lessonTitle": "Updating rows", "n": 2, "difficulty": "Easy", "title": "Update a box office rating", "prompt": "The rating of the movie with Movie_id 7 ('Cars') has been revised. Set its Rating in BoxOffice to 7.5. Then select the Movie_id and rating to prove the change.", "answer": "UPDATE BoxOffice SET Rating = 7.5 WHERE Movie_id = 7;\nSELECT Movie_id, Rating FROM BoxOffice WHERE Movie_id = 7;", "hint": "The table to update is BoxOffice, and the row is picked by Movie_id.", "mine": false}, {"id": "L14-03", "lesson": 14, "lessonTitle": "Updating rows", "n": 3, "difficulty": "Medium", "title": "Update two columns at once", "prompt": "In one UPDATE, correct two columns of the movie with Id 8 ('Ratatouille'): set Year to 2007 and Length_minutes to 111. Then select its Id, title, year and length to prove the change.", "answer": "UPDATE Movies SET Year = 2007, Length_minutes = 111 WHERE Id = 8;\nSELECT Id, Title, Year, Length_minutes FROM Movies WHERE Id = 8;", "hint": "SET takes a comma-separated list of column = value assignments.", "mine": false}, {"id": "L14-04", "lesson": 14, "lessonTitle": "Updating rows", "n": 4, "difficulty": "Medium", "title": "Increase sales with an expression", "prompt": "'WALL-E' (Movie_id 9) earned 5,000,000 more in domestic sales. Increase its Domestic_sales by 5000000 using an expression based on the current value. Then select the Movie_id and domestic sales to prove the change.", "answer": "UPDATE BoxOffice SET Domestic_sales = Domestic_sales + 5000000 WHERE Movie_id = 9;\nSELECT Movie_id, Domestic_sales FROM BoxOffice WHERE Movie_id = 9;", "hint": "SET Domestic_sales = Domestic_sales + ... reads the old value and adds to it.", "mine": false}, {"id": "L14-05", "lesson": 14, "lessonTitle": "Updating rows", "n": 5, "difficulty": "Medium", "title": "Update several rows in one statement", "prompt": "A remaster adds 2 minutes to each of the movies with Id 1, 2 and 3. Increase Length_minutes by 2 for those three movies in one UPDATE. Then select their Id, title and length in Id order to prove the change.", "answer": "UPDATE Movies SET Length_minutes = Length_minutes + 2 WHERE Id IN (1, 2, 3);\nSELECT Id, Title, Length_minutes FROM Movies WHERE Id IN (1, 2, 3) ORDER BY Id ASC;", "hint": "WHERE Id IN (1, 2, 3) makes one UPDATE hit all three rows.", "mine": false}, {"id": "L14-06", "lesson": 14, "lessonTitle": "Updating rows", "n": 6, "difficulty": "Hard", "title": "Update using a subquery", "prompt": "Using a subquery to find the movie, increase the BoxOffice Rating of the movie titled 'Up' by 0.1. Then select the movie's title together with its new rating to prove the change.", "answer": "UPDATE BoxOffice SET Rating = Rating + 0.1 WHERE Movie_id = (SELECT Id FROM Movies WHERE Title = 'Up');\nSELECT Movies.Title, BoxOffice.Rating FROM Movies JOIN BoxOffice ON Movies.Id = BoxOffice.Movie_id WHERE Movies.Title = 'Up';", "hint": "WHERE Movie_id = (SELECT Id FROM Movies WHERE Title = ...) - the subquery supplies the Id.", "mine": false}]};
+var LESSONS = DATA.lessons, QUESTIONS = DATA.questions;
+var QBY = {}; QUESTIONS.forEach(function(q){ QBY[q.id]=q; });
+var LBY = {}; LESSONS.forEach(function(l){ LBY[l.num]=l; });
+var XP = {Easy:10, Medium:20, Hard:30};
+var SAMPLE_SCHEMA = [
+"CREATE TABLE Movies (Id INTEGER PRIMARY KEY, Title TEXT, Director TEXT, Year INTEGER, Length_minutes INTEGER);",
+"INSERT INTO Movies VALUES (1,'Toy Story','John Lasseter',1995,81);",
+"INSERT INTO Movies VALUES (2,'A Bug''s Life','John Lasseter',1998,95);",
+"INSERT INTO Movies VALUES (3,'Toy Story 2','John Lasseter',1999,93);",
+"INSERT INTO Movies VALUES (4,'Monsters Inc','Pete Docter',2001,92);",
+"INSERT INTO Movies VALUES (5,'Finding Nemo','Andrew Stanton',2003,107);",
+"INSERT INTO Movies VALUES (6,'The Incredibles','Brad Bird',2004,116);",
+"INSERT INTO Movies VALUES (7,'Cars','John Lasseter',2006,117);",
+"INSERT INTO Movies VALUES (8,'Ratatouille','Brad Bird',2007,115);",
+"INSERT INTO Movies VALUES (9,'WALL-E','Andrew Stanton',2008,104);",
+"INSERT INTO Movies VALUES (10,'Up','Pete Docter',2009,101);",
+"INSERT INTO Movies VALUES (11,'Monsters University','Dan Scanlon',2013,110);",
+"INSERT INTO Movies VALUES (12,'Arena Sample: Long Cut','Ada Mason',2008,132);",
+"INSERT INTO Movies VALUES (13,'Arena Sample: No Director',NULL,2021,98);",
+"INSERT INTO Movies VALUES (14,'Arena Sample: Unrated','Ravi Menon',2022,90);",
+"CREATE TABLE Boxoffice (Movie_id INTEGER PRIMARY KEY, Rating REAL, Domestic_sales INTEGER, International_sales INTEGER);",
+"INSERT INTO Boxoffice VALUES (1,8.3,191796233,170162503);",
+"INSERT INTO Boxoffice VALUES (2,7.2,162798565,200600000);",
+"INSERT INTO Boxoffice VALUES (3,8.0,245852179,239163000);",
+"INSERT INTO Boxoffice VALUES (4,8.1,289916256,272900000);",
+"INSERT INTO Boxoffice VALUES (5,8.2,340478898,370001000);",
+"INSERT INTO Boxoffice VALUES (6,8.0,261441092,370001000);",
+"INSERT INTO Boxoffice VALUES (7,7.2,244082982,217900167);",
+"INSERT INTO Boxoffice VALUES (8,8.0,206445654,123907647);",
+"INSERT INTO Boxoffice VALUES (9,8.4,223808164,297503696);",
+"INSERT INTO Boxoffice VALUES (10,8.3,293004164,438338580);",
+"INSERT INTO Boxoffice VALUES (11,7.4,268492764,268000000);",
+"INSERT INTO Boxoffice VALUES (12,8.7,150000000,90000000);",
+"INSERT INTO Boxoffice VALUES (14,NULL,42000000,31000000);",
+"INSERT INTO Boxoffice VALUES (99,7.9,1000000,2000000);"
+].join("\n");
+
+/* ---------- persisted progress (this browser only) ---------- */
+var KEY = "sql-bolt-arena-v1";
+var state = {solved:{}, revealed:{}, tried:{}, drafts:{}, xp:0, checks:0, correctChecks:0, streak:0, lastDay:""};
+try {
+  var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (saved && typeof saved === "object") { for (var k in state) if (saved[k] !== undefined) state[k] = saved[k]; }
+} catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+function dayStr(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function effectiveStreak(){
+  if (!state.lastDay) return 0;
+  var today = dayStr(new Date()), y = new Date(); y.setDate(y.getDate()-1);
+  return (state.lastDay === today || state.lastDay === dayStr(y)) ? state.streak : 0;
+}
+function touchStreak(){
+  var today = dayStr(new Date()); if (state.lastDay === today) return;
+  var y = new Date(); y.setDate(y.getDate()-1);
+  state.streak = (state.lastDay === dayStr(y)) ? state.streak + 1 : 1;
+  state.lastDay = today;
+}
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function inlineMd(s){ return esc(s).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>"); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function highlight(sql){
+  var pattern = /('[^']*')|(\b\d+(?:\.\d+)?\b)|(\*)|\b(GROUP BY|ORDER BY|FULL OUTER JOIN|INNER JOIN|LEFT JOIN|RIGHT JOIN|INSERT INTO|UPDATE|SET|VALUES|SELECT|FROM|WHERE|HAVING|LIMIT|OFFSET|DISTINCT|JOIN|ON|AS|AND|OR|NOT|IN|BETWEEN|LIKE|IS|NULL|ASC|DESC)\b|\b(COUNT|SUM|AVG|MIN|MAX|COALESCE)\b/gi;
+  var out="",last=0,m;
+  while((m=pattern.exec(sql))!==null){
+    out+=esc(sql.slice(last,m.index));
+    if(m[1])out+='<span class="tok-str">'+esc(m[1])+'</span>';
+    else if(m[2])out+='<span class="tok-num">'+esc(m[2])+'</span>';
+    else if(m[3])out+='<span class="tok-star">*</span>';
+    else if(m[4])out+='<span class="tok-kw">'+esc(m[4])+'</span>';
+    else if(m[5])out+='<span class="tok-fn">'+esc(m[5])+'</span>';
+    last=m.index+m[0].length;
+  }
+  return out+esc(sql.slice(last));
+}
+function toast(msg){
+  var t=document.createElement("div"); t.className="toast"; t.textContent=msg;
+  $("toasts").appendChild(t);
+  setTimeout(function(){ t.classList.add("out"); setTimeout(function(){ t.remove(); },350); },3400);
+}
+var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(){
+  if (reduced) return;
+  var c=$("confetti"),ctx=c.getContext("2d");
+  c.width=window.innerWidth; c.height=window.innerHeight;
+  var colors=["#ffe600","#00e5ff","#39ff88","#ff3b57","#ffffff"],parts=[];
+  for(var i=0;i<130;i++)parts.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*0.35,
+    w:6+Math.random()*7,h:8+Math.random()*8,vy:2.4+Math.random()*3.4,vx:-1.6+Math.random()*3.2,
+    r:Math.random()*Math.PI,vr:-0.12+Math.random()*0.24,col:colors[i%colors.length]});
+  var start=performance.now();
+  (function frame(now){
+    ctx.clearRect(0,0,c.width,c.height);
+    parts.forEach(function(p){ p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.col;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore(); });
+    if(now-start<2100)requestAnimationFrame(frame); else ctx.clearRect(0,0,c.width,c.height);
+  })(start);
+}
+function openModal(html){ $("modalContent").innerHTML=html; $("modal").classList.remove("hidden"); $("modalClose").focus(); }
+function closeModal(){ $("modal").classList.add("hidden"); }
+
+/* ---------- SQL engine (sql.js / SQLite WASM) ---------- */
+var SQL = null, sqlError = "";
+if (typeof initSqlJs === "function") {
+  initSqlJs({ locateFile:function(f){ return "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+f; } })
+    .then(function(s){ SQL=s; })
+    .catch(function(e){ sqlError=String(e&&e.message||e); });
+} else { sqlError = "sql.js did not load"; }
+function runQuery(sql){
+  if (!SQL) throw new Error(sqlError ? ("SQL engine unavailable: "+sqlError) : "SQL engine is still loading — try again in a second.");
+  var db = new SQL.Database();
+  try {
+    db.run(SAMPLE_SCHEMA);
+    var sets = db.exec(sql);
+    if (!sets.length) return {columns:[], values:[]};
+    return sets[sets.length-1];
+  } finally { db.close(); }
+}
+function cellEq(a,b){
+  if (a===null || b===null) return a===b;
+  if (typeof a==="number" && typeof b==="number")
+    return Math.abs(a-b) <= 1e-9 * Math.max(1,Math.abs(a),Math.abs(b));
+  return String(a)===String(b);
+}
+function compare(user, expected, ordered){
+  if (user.columns.length !== expected.columns.length)
+    return {ok:false, why:"Column count: you returned "+user.columns.length+", expected "+expected.columns.length+". Check the SELECT list — names don't matter, but the columns and their order do."};
+  if (user.values.length !== expected.values.length)
+    return {ok:false, why:"Row count: you returned "+user.values.length+" row"+(user.values.length===1?"":"s")+", expected "+expected.values.length+". Your filter or join is keeping the wrong rows."};
+  var u=user.values, e=expected.values;
+  if (!ordered){
+    var key=function(r){ return JSON.stringify(r); };
+    u=u.slice().sort(function(a,b){ return key(a)<key(b)?-1:1; });
+    e=e.slice().sort(function(a,b){ return key(a)<key(b)?-1:1; });
+  }
+  for (var i=0;i<e.length;i++) for (var j=0;j<e[i].length;j++)
+    if (!cellEq(u[i][j], e[i][j]))
+      return {ok:false, why: ordered
+        ? "Rows match in count but not in values or order — first difference at row "+(i+1)+", column "+(j+1)+" (you: "+fmtCell(u[i][j])+", expected: "+fmtCell(e[i][j])+"). This answer has an ORDER BY, so order counts."
+        : "Right shape, wrong values — e.g. row "+(i+1)+", column "+(j+1)+" differs (you: "+fmtCell(u[i][j])+", expected: "+fmtCell(e[i][j])+")."};
+  return {ok:true};
+}
+function fmtCell(v){ return v===null ? "NULL" : String(v); }
+function tableHtml(res, label){
+  if (!res.columns.length) return '<p class="result-meta">'+esc(label)+' — statement ran, no result set (0 columns).</p>';
+  var rows=res.values.slice(0,100);
+  var h='<p class="result-meta">'+esc(label)+' — '+res.values.length+' row'+(res.values.length===1?'':'s')+
+        (res.values.length>100?' (showing first 100)':'')+'</p><table><thead><tr>';
+  res.columns.forEach(function(c){ h+="<th>"+esc(c)+"</th>"; });
+  h+="</tr></thead><tbody>";
+  if (!rows.length) h+='<tr><td colspan="'+res.columns.length+'" class="null">no rows</td></tr>';
+  rows.forEach(function(r){ h+="<tr>"; r.forEach(function(v){
+    h+= v===null ? '<td class="null">NULL</td>' : "<td>"+esc(v)+"</td>"; }); h+="</tr>"; });
+  return h+"</tbody></table>";
+}
+
+/* ---------- app state ---------- */
+var mode="practice", currentId=QUESTIONS[0].id;
+var queue=[], queueIdx=0;                 // quiz / flash order
+var quiz=null, flash=null;
+var flashRevealed=false;
+
+function filteredQuestions(){
+  var q=$("search").value.trim().toLowerCase(), lf=$("lessonFilter").value, sf=$("statusFilter").value;
+  return QUESTIONS.filter(function(item){
+    if (lf!=="all" && item.lesson!==Number(lf)) return false;
+    if (sf==="solved" && !state.solved[item.id]) return false;
+    if (sf==="todo" && state.solved[item.id]) return false;
+    if (q){
+      var hay=(item.title+" "+item.prompt+" lesson "+item.lesson+" "+item.lessonTitle+" "+item.answer).toLowerCase();
+      if (hay.indexOf(q)===-1) return false;
+    }
+    return true;
+  });
+}
+function navList(){ return mode==="practice" ? filteredQuestions().map(function(q){return q.id;}) : queue; }
+function current(){ return QBY[currentId]; }
+
+function renderStats(){
+  var solved=Object.keys(state.solved).filter(function(id){return state.solved[id];}).length;
+  $("statSolved").textContent=solved+"/"+QUESTIONS.length;
+  $("statXp").textContent=state.xp;
+  $("statLevel").textContent="Lv "+(Math.floor(state.xp/100)+1);
+  $("statAcc").textContent=state.checks?Math.round(100*state.correctChecks/state.checks)+"%":"—";
+  $("statStreak").textContent=effectiveStreak();
+  $("progressBar").style.width=(100*solved/QUESTIONS.length)+"%";
+}
+function dotClass(id){ return state.solved[id]?"dot solved":(state.tried[id]?"dot tried":"dot"); }
+function qItem(q,label){
+  return '<button type="button" class="qitem'+(q.id===currentId?" is-current":"")+'" data-qid="'+q.id+'">'+
+    '<span class="'+dotClass(q.id)+'"></span><span class="qn">'+esc(label)+'</span>'+
+    '<span class="qt">'+esc(q.title)+'</span><span class="xp">'+XP[q.difficulty]+' XP</span></button>';
+}
+function renderSidebar(){
+  var list=$("questionList"), html="";
+  if (mode==="practice"){
+    var items=filteredQuestions();
+    $("sideNote").textContent=items.length+" of "+QUESTIONS.length+" questions shown. Green dot = solved, cyan = attempted.";
+    if (!items.length) html='<p class="side-note">No questions match. Clear the search or filters to see all '+QUESTIONS.length+'.</p>';
+    LESSONS.forEach(function(l){
+      var inLesson=items.filter(function(q){return q.lesson===l.num;});
+      if(!inLesson.length)return;
+      var done=inLesson.filter(function(q){return state.solved[q.id];}).length;
+      var open=inLesson.some(function(q){return q.id===currentId;}) || $("search").value.trim();
+      html+='<details class="lesson"'+(open?" open":"")+'><summary>Lesson '+l.num+' — '+esc(l.title)+
+        '<span class="count">'+done+'/'+inLesson.length+' solved</span></summary>';
+      inLesson.forEach(function(q){ html+=qItem(q,"Q"+q.n); });
+      html+="</details>";
+    });
+  } else {
+    $("sideNote").textContent = mode==="quiz"
+      ? "Quiz round: 10 shuffled questions, no hints or reveals. Only your first check on each question scores."
+      : "Flashcards: unsolved questions first, shuffled. Reveal, then grade yourself honestly.";
+    queue.forEach(function(id,i){ html+='<div class="lesson">'+qItem(QBY[id],(i+1)+".")+"</div>"; });
+  }
+  list.innerHTML=html;
+  Array.prototype.forEach.call(list.querySelectorAll(".qitem"),function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.getAttribute("data-qid");
+      if (mode!=="practice") queueIdx=queue.indexOf(id);
+      goTo(id);
+    });
+  });
+}
+function conceptHtml(lesson){
+  var h="<h2>Lesson "+lesson.num+" — "+esc(lesson.title)+"</h2><p class='intro'>"+esc(lesson.intro)+"</p>";
+  lesson.concepts.forEach(function(c,i){
+    h+="<details"+(i===0?" open":"")+"><summary>"+esc(c.heading)+"</summary>";
+    c.blocks.forEach(function(b){
+      if(b.type==="p")h+="<p>"+inlineMd(b.text)+"</p>";
+      else if(b.type==="code")h+='<pre class="code">'+highlight(b.text)+"</pre>";
+      else if(b.type==="list"){h+="<ul>";b.items.forEach(function(it){h+="<li>"+inlineMd(it)+"</li>";});h+="</ul>";}
+    });
+    h+="</details>";
+  });
+  return h;
+}
+function renderQuestion(){
+  var q=current(); if(!q)return;
+  flashRevealed=false;
+  $("qLesson").textContent="Lesson "+q.lesson+" · "+q.lessonTitle;
+  $("qDifficulty").textContent=q.difficulty+" · "+XP[q.difficulty]+" XP";
+  var st=$("qStatus");
+  if(state.solved[q.id]){st.textContent="✓ Solved";st.className="tag good";}
+  else if(state.revealed[q.id]){st.textContent="Revealed — no XP for this one";st.className="tag dim";}
+  else{st.textContent="Not solved yet";st.className="tag dim";}
+  var nav=navList(), pos=nav.indexOf(q.id);
+  $("qCounter").textContent=(mode==="practice"?"Question ":"")+(pos>=0?(pos+1)+" / "+nav.length:"—");
+  $("qTitle").textContent=q.title;
+  $("qPrompt").textContent=q.prompt;
+  $("mineTag").innerHTML=q.mine?'<span class="mine-tag">✓ my own answer, checked</span>':"";
+  $("hintBox").classList.add("hidden"); $("hintBox").innerHTML="";
+  $("conceptBox").classList.add("hidden"); $("conceptBox").innerHTML="";
+  $("answerBox").classList.add("hidden"); $("answerBox").innerHTML="";
+  $("feedback").textContent=""; $("feedback").className="feedback";
+  $("resultWrap").innerHTML="";
+  $("editor").value=state.drafts[q.id]||"";
+  updateGutter();
+  var quizMode=mode==="quiz", flashMode=mode==="flash";
+  $("hintBtn").classList.toggle("hidden",quizMode||flashMode);
+  $("conceptBtn").classList.toggle("hidden",quizMode||flashMode);
+  $("revealBtn").classList.toggle("hidden",quizMode);
+  $("revealBtn").textContent=flashMode?"Flip — reveal answer":"Reveal answer";
+  $("checkBtn").classList.toggle("hidden",flashMode);
+  $("editorTitle").textContent=flashMode?"Your SQL (optional scratchpad — think first, then flip)":"Your SQL";
+  $("flashGrade").classList.add("hidden");
+  $("prevBtn").disabled = pos<=0;
+  $("nextBtn").textContent = (mode!=="practice" && pos===nav.length-1) ? "Finish →" : "Next →";
+  renderStats(); renderSidebar();
+}
+function goTo(id){ currentId=id; renderQuestion(); }
+function step(dir){
+  var nav=navList(), pos=nav.indexOf(currentId), next=pos+dir;
+  if (next<0) return;
+  if (next>=nav.length){ if(mode==="quiz")quizSummary(); else if(mode==="flash")flashSummary(); return; }
+  if (mode!=="practice") queueIdx=next;
+  goTo(nav[next]);
+  $("promptCard").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+}
+
+/* ---------- modes ---------- */
+function setMode(m){
+  mode=m;
+  Array.prototype.forEach.call(document.querySelectorAll(".mode[data-mode]"),function(b){
+    b.classList.toggle("is-active",b.getAttribute("data-mode")===m);
+  });
+  var practice=m==="practice";
+  $("search").disabled=!practice; $("lessonFilter").disabled=!practice; $("statusFilter").disabled=!practice;
+  if (m==="quiz"){
+    var unsolved=shuffle(QUESTIONS.filter(function(q){return !state.solved[q.id];}));
+    var solved=shuffle(QUESTIONS.filter(function(q){return state.solved[q.id];}));
+    queue=unsolved.concat(solved).slice(0,10).map(function(q){return q.id;});
+    quiz={attempted:{},firstCorrect:0,xpEarned:0};
+    queueIdx=0; currentId=queue[0];
+    toast("Quiz started — 10 questions, first check scores.");
+  } else if (m==="flash"){
+    var u=shuffle(QUESTIONS.filter(function(q){return !state.solved[q.id];}));
+    var s=shuffle(QUESTIONS.filter(function(q){return state.solved[q.id];}));
+    queue=u.concat(s).map(function(q){return q.id;});
+    flash={again:0,got:0,graded:{}};
+    queueIdx=0; currentId=queue[0];
+    toast("Flashcards — unsolved first. Think, flip, grade.");
+  } else {
+    queue=[]; quiz=null; flash=null;
+  }
+  renderQuestion();
+}
+function quizSummary(){
+  var attempted=Object.keys(quiz.attempted).length;
+  openModal("<h2 id='modalTitle'>Quiz complete</h2>"+
+    "<div class='score-grid'><div><b>"+quiz.firstCorrect+"/10</b><small>first-try correct</small></div>"+
+    "<div><b>"+attempted+"</b><small>attempted</small></div>"+
+    "<div><b>+"+quiz.xpEarned+"</b><small>XP earned</small></div></div>"+
+    "<p>"+(quiz.firstCorrect>=8?"Arena-ready. Try the Hard questions in Practice next.":
+            quiz.firstCorrect>=5?"Solid round — revisit the misses in Practice with hints and concept notes.":
+            "Every miss is a map: open those lessons in Practice, read the concept notes, and re-run them.")+"</p>"+
+    "<div class='actions'><button class='btn primary' id='againQuiz' type='button'>New quiz round</button>"+
+    "<button class='btn' id='toPractice' type='button'>Back to Practice</button></div>");
+  $("againQuiz").addEventListener("click",function(){closeModal();setMode("quiz");});
+  $("toPractice").addEventListener("click",function(){closeModal();setMode("practice");});
+  if(quiz.firstCorrect>=8)confetti();
+}
+function flashSummary(){
+  openModal("<h2 id='modalTitle'>Flashcards done</h2>"+
+    "<div class='score-grid'><div><b>"+flash.got+"</b><small>got it</small></div>"+
+    "<div><b>"+flash.again+"</b><small>again</small></div>"+
+    "<div><b>"+Object.keys(state.solved).length+"/"+QUESTIONS.length+"</b><small>solved overall</small></div></div>"+
+    "<p>Cards you graded “Again” went back into the deck. Run another pass, or write the queries for real in Practice.</p>"+
+    "<div class='actions'><button class='btn primary' id='againFlash' type='button'>Another pass</button>"+
+    "<button class='btn' id='toPractice2' type='button'>Back to Practice</button></div>");
+  $("againFlash").addEventListener("click",function(){closeModal();setMode("flash");});
+  $("toPractice2").addEventListener("click",function(){closeModal();setMode("practice");});
+}
+
+/* ---------- actions ---------- */
+function feedback(msg,kind){ var f=$("feedback"); f.textContent=msg; f.className="feedback "+(kind||""); }
+function editorSql(){ return $("editor").value.trim(); }
+function doRun(){
+  var sql=editorSql();
+  if(!sql){feedback("Write a query first — even SELECT * FROM Movies; is a start.","bad");return;}
+  var t0=performance.now();
+  try{
+    var res=runQuery(sql);
+    feedback("Ran in "+Math.max(1,Math.round(performance.now()-t0))+" ms against a fresh copy of the sample database.","hint");
+    $("resultWrap").innerHTML=tableHtml(res,"Your result");
+  }catch(e){ feedback("SQL error: "+e.message,"bad"); $("resultWrap").innerHTML=""; shake(); }
+}
+function shake(){ var c=$("editorCard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); }
+function doCheck(){
+  var q=current(), sql=editorSql();
+  if(!sql){feedback("Write your query first, then check it.","bad");shake();return;}
+  var user,expected;
+  try{ user=runQuery(sql); expected=runQuery(q.answer); }
+  catch(e){ feedback("SQL error: "+e.message,"bad"); $("resultWrap").innerHTML=""; shake(); return; }
+  state.tried[q.id]=true; state.checks++;
+  var ordered=/\border\s+by\b/i.test(q.answer);
+  var verdict=compare(user,expected,ordered);
+  $("resultWrap").innerHTML=tableHtml(user,"Your result");
+  if(verdict.ok){
+    state.correctChecks++; touchStreak();
+    var firstQuizAttempt = mode==="quiz" && !quiz.attempted[q.id];
+    if(mode==="quiz" && firstQuizAttempt) quiz.firstCorrect++;
+    var award=0;
+    if(!state.solved[q.id] && !state.revealed[q.id] && (mode!=="quiz" || firstQuizAttempt)){
+      award=XP[q.difficulty]; state.xp+=award;
+      if(mode==="quiz")quiz.xpEarned+=award;
+    }
+    state.solved[q.id]=true;
+    feedback("Correct — your result matches the expected answer cell for cell."+
+      (award?" +"+award+" XP.":state.revealed[q.id]?" (Revealed earlier, so no XP — the logic is what counts.)":""),"good");
+    confetti(); toast(award?("Solved! +"+award+" XP"):"Solved!");
+    var card=$("promptCard"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+    save(); renderStats(); renderSidebar();
+    $("qStatus").textContent="✓ Solved"; $("qStatus").className="tag good";
+  }else{
+    feedback("Not yet. "+verdict.why,"bad"); shake(); save(); renderStats(); renderSidebar();
+  }
+  if(mode==="quiz") quiz.attempted[q.id]=true;
+}
+function doHint(){
+  var q=current(), box=$("hintBox");
+  box.innerHTML="<b>Hint:</b> "+esc(q.hint);
+  box.classList.remove("hidden");
+}
+function doConcept(){
+  var box=$("conceptBox");
+  if(box.classList.contains("hidden")){ box.innerHTML=conceptHtml(LBY[current().lesson]); box.classList.remove("hidden"); }
+  else box.classList.add("hidden");
+}
+function doReveal(){
+  var q=current(), box=$("answerBox");
+  if(mode==="practice" && !state.solved[q.id]){ state.revealed[q.id]=true; save(); }
+  box.innerHTML="<div class='answer-head'><b>Answer</b><span class='muted'>Lesson "+q.lesson+" · Q"+q.n+
+    (mode==="practice"&&!state.solved[q.id]?" · revealed, so this one earns no XP":"")+"</span>"+
+    "<button class='btn small' id='copyBtn' type='button'>Copy SQL</button></div>"+
+    "<pre class='code'>"+highlight(q.answer)+"</pre>";
+  box.classList.remove("hidden","flip"); void box.offsetWidth; box.classList.add("flip");
+  $("copyBtn").addEventListener("click",function(){
+    var btn=this;
+    function done(){ btn.textContent="Copied ✓"; setTimeout(function(){btn.textContent="Copy SQL";},1600); }
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(q.answer).then(done,done);
+    else done();
+  });
+  if(mode==="flash"){ flashRevealed=true; $("flashGrade").classList.remove("hidden"); }
+  renderStats(); renderSidebar();
+  var st=$("qStatus");
+  if(!state.solved[q.id]&&mode==="practice"){st.textContent="Revealed — no XP for this one";st.className="tag dim";}
+}
+function gradeFlash(got){
+  if(mode!=="flash"||!flashRevealed)return;
+  var q=current(), pos=queue.indexOf(q.id);
+  if(got){
+    flash.got++; touchStreak();
+    if(!state.solved[q.id]){ state.solved[q.id]=true; toast("Marked solved — now write it for real in Practice."); }
+    save();
+    if(pos>=queue.length-1){ renderStats(); renderSidebar(); flashSummary(); return; }
+    queueIdx=pos+1; goTo(queue[pos+1]);
+  }else{
+    flash.again++;
+    queue.splice(pos,1); queue.push(q.id);   // back into the deck
+    toast("Back into the deck — you'll see it again.");
+    save();
+    if(pos>=queue.length-1){ queueIdx=pos; renderQuestion(); return; }
+    queueIdx=pos; goTo(queue[pos]);
+  }
+}
+function updateGutter(){
+  var lines=$("editor").value.split("\n").length, out=[];
+  for(var i=1;i<=Math.max(lines,1);i++)out.push(i);
+  $("gutter").textContent=out.join("\n");
+  $("gutter").scrollTop=$("editor").scrollTop;
+}
+
+/* ---------- wiring ---------- */
+var lf=$("lessonFilter");
+lf.innerHTML='<option value="all">All lessons</option>'+LESSONS.map(function(l){
+  return '<option value="'+l.num+'">Lesson '+l.num+' — '+esc(l.title)+"</option>";}).join("");
+["search","lessonFilter","statusFilter"].forEach(function(id){
+  $(id).addEventListener("input",function(){
+    var items=filteredQuestions();
+    if(items.length && !items.some(function(q){return q.id===currentId;})) currentId=items[0].id;
+    renderQuestion();
+  });
+});
+Array.prototype.forEach.call(document.querySelectorAll(".mode[data-mode]"),function(b){
+  b.addEventListener("click",function(){ setMode(b.getAttribute("data-mode")); });
+});
+$("runBtn").addEventListener("click",doRun);
+$("checkBtn").addEventListener("click",doCheck);
+$("hintBtn").addEventListener("click",doHint);
+$("conceptBtn").addEventListener("click",doConcept);
+$("revealBtn").addEventListener("click",doReveal);
+$("prevBtn").addEventListener("click",function(){step(-1);});
+$("nextBtn").addEventListener("click",function(){step(1);});
+$("againBtn").addEventListener("click",function(){gradeFlash(false);});
+$("gotBtn").addEventListener("click",function(){gradeFlash(true);});
+$("editor").addEventListener("input",function(){
+  state.drafts[currentId]=$("editor").value; save(); updateGutter();
+});
+$("editor").addEventListener("scroll",function(){ $("gutter").scrollTop=$("editor").scrollTop; });
+$("editor").addEventListener("keydown",function(e){
+  if(e.key==="Tab"){
+    e.preventDefault();
+    var el=this,s=el.selectionStart;
+    el.value=el.value.slice(0,s)+"  "+el.value.slice(el.selectionEnd);
+    el.selectionStart=el.selectionEnd=s+2;
+    state.drafts[currentId]=el.value; save(); updateGutter();
+  }
+});
+$("peekBtn").addEventListener("click",function(){
+  try{
+    var m=runQuery("SELECT * FROM Movies;"), b=runQuery("SELECT * FROM Boxoffice;");
+    feedback("Both sample tables, exactly as your queries see them.","hint");
+    $("resultWrap").innerHTML=tableHtml(m,"Movies")+tableHtml(b,"Boxoffice");
+    $("outputCard").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+  }catch(e){ feedback("SQL error: "+e.message,"bad"); }
+});
+$("resetBtn").addEventListener("click",function(){
+  openModal("<h2 id='modalTitle'>Reset progress?</h2><p>This clears solved questions, XP, accuracy, streak and saved drafts in this browser. The "+QUESTIONS.length+" questions stay.</p>"+
+    "<div class='actions'><button class='btn danger' id='confirmReset' type='button'>Yes, reset everything</button>"+
+    "<button class='btn' id='cancelReset' type='button'>Keep my progress</button></div>");
+  $("confirmReset").addEventListener("click",function(){
+    state={solved:{},revealed:{},tried:{},drafts:{},xp:0,checks:0,correctChecks:0,streak:0,lastDay:""};
+    save(); closeModal(); setMode("practice"); toast("Progress reset. Fresh arena.");
+  });
+  $("cancelReset").addEventListener("click",closeModal);
+});
+function shortcutsModal(){
+  openModal("<h2 id='modalTitle'>Keyboard shortcuts</h2><table class='keys'>"+
+    "<tr><td><kbd>Ctrl/⌘</kbd> + <kbd>Enter</kbd></td><td>Run query</td></tr>"+
+    "<tr><td><kbd>Ctrl/⌘</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd></td><td>Check answer</td></tr>"+
+    "<tr><td><kbd>/</kbd></td><td>Focus search (Practice)</td></tr>"+
+    "<tr><td><kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd></td><td>Previous / next question</td></tr>"+
+    "<tr><td><kbd>1</kbd> / <kbd>2</kbd></td><td>Flashcards: Again / Got it (after flipping)</td></tr>"+
+    "<tr><td><kbd>?</kbd></td><td>This shortcuts panel</td></tr>"+
+    "<tr><td><kbd>Esc</kbd></td><td>Close panel</td></tr></table>"+
+    "<p>Checking compares your result with the expected one: same columns in the same order, same rows, same cell values. Column names are ignored, and row order only counts when the answer itself sorts with ORDER BY.</p>");
+}
+$("shortcutsBtn").addEventListener("click",shortcutsModal);
+$("modalClose").addEventListener("click",closeModal);
+$("modal").addEventListener("click",function(e){ if(e.target===this)closeModal(); });
+document.addEventListener("keydown",function(e){
+  var tag=(document.activeElement&&document.activeElement.tagName)||"";
+  var typing=tag==="TEXTAREA"||tag==="INPUT"||tag==="SELECT";
+  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){ e.preventDefault(); if(e.shiftKey)doCheck(); else doRun(); return; }
+  if(e.key==="Escape"){ closeModal(); return; }
+  if(e.altKey&&e.key==="ArrowRight"){ e.preventDefault(); step(1); return; }
+  if(e.altKey&&e.key==="ArrowLeft"){ e.preventDefault(); step(-1); return; }
+  if(typing)return;
+  if(e.key==="/"){ e.preventDefault(); if(mode!=="practice")setMode("practice"); $("search").focus(); }
+  else if(e.key==="?"){ shortcutsModal(); }
+  else if(mode==="flash"&&flashRevealed&&e.key==="1"){ gradeFlash(false); }
+  else if(mode==="flash"&&flashRevealed&&e.key==="2"){ gradeFlash(true); }
+});
+renderQuestion();
+</script>
+</body>
+</html>
