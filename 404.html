@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#060606">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex, follow">
-<link rel="canonical" href="https://sqlbolt-practice.vercel.app/">
+<link rel="canonical" href="https://sqljourney.vercel.app/">
 <link rel="icon" href="data:,">
 <title>404 — SQL Bolt Arena</title>
 <meta name="description" content="This page returned no rows. Head back to SQL Bolt Arena to keep practising SQL.">
@@ -14,69 +14,71 @@
 <meta property="og:site_name" content="SQL Bolt Arena">
 <meta property="og:title" content="404 — SQL Bolt Arena">
 <meta property="og:description" content="This page returned no rows. Head back to SQL Bolt Arena to keep practising SQL.">
-<meta property="og:url" content="https://sqlbolt-practice.vercel.app/">
+<meta property="og:url" content="https://sqljourney.vercel.app/">
 <meta property="og:locale" content="en_IN">
-<meta property="og:image" content="https://sqlbolt-practice.vercel.app/og-image.png">
+<meta property="og:image" content="https://sqljourney.vercel.app/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="SQL Bolt Arena — interactive SQL practice with a GROUP BY query card on a dark background with yellow accents">
+<meta property="og:image:alt" content="SQL Bolt Arena — interactive SQL practice with a GROUP BY query card in a clean classic tutorial style">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://sqlbolt-practice.vercel.app/og-image.png">
-<meta name="twitter:image:alt" content="SQL Bolt Arena — interactive SQL practice with a GROUP BY query card on a dark background with yellow accents">
+<meta name="twitter:image" content="https://sqljourney.vercel.app/og-image.png">
+<meta name="twitter:image:alt" content="SQL Bolt Arena — interactive SQL practice with a GROUP BY query card in a clean classic tutorial style">
 <meta name="twitter:title" content="404 — SQL Bolt Arena">
 <meta name="twitter:description" content="This page returned no rows. Head back to SQL Bolt Arena to keep practising SQL.">
-<meta name="twitter:url" content="https://sqlbolt-practice.vercel.app/">
+<meta name="twitter:url" content="https://sqljourney.vercel.app/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#060606;--panel:#121212;--panel2:#1b1b1b;--line:#2e2e2e;--ink:#fff;--muted:#b8b8b8;--faint:#8a8a8a;
---accent:#ffe600;--accent-ink:#111;--cyan:#00e5ff;--green:#39ff88;--red:#ff3b57;--violet:#c792ff;
---mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--sans:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{--bg:#f4f5f4;--surface:#fff;--ink:#26323c;--body:#37434d;--muted:#66727c;--faint:#8a959d;
+--line:#dde2e5;--line-dark:#c3ccd1;--blue:#1668b4;--blue-dark:#0f528f;--blue-soft:#eaf2fa;
+--green:#1e7d46;--green-dark:#17653a;--green-soft:#e9f5ee;--red:#b3261e;--red-soft:#fbf0ef;
+--code-bg:#f6f8f8;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--sans:"Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;min-height:100svh;background:var(--bg);color:var(--ink);font-family:var(--sans);
+body{margin:0;min-height:100svh;background:var(--bg);color:var(--body);font-family:var(--sans);
 display:flex;flex-direction:column}
-:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-a{color:var(--cyan)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a{color:var(--blue)}
 .topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;
-background:rgba(6,6,6,.95);border-bottom:3px solid var(--accent)}
-.brand{display:flex;align-items:center;gap:10px;font-size:clamp(19px,2.6vw,28px);font-weight:700;letter-spacing:.04em;line-height:1;color:var(--ink);text-decoration:none}
-.brand small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px;font-weight:600}
-.accent{color:var(--accent)}
-.progress{height:8px;background:#222}
-.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green),var(--accent))}
+background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-size:clamp(19px,2.6vw,26px);font-weight:700;line-height:1;color:var(--ink);text-decoration:none}
+.brand small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px;font-weight:600}
+.accent{color:var(--blue)}
+.progress{height:4px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--green)}
 main{flex:1;display:grid;place-items:center;padding:32px 18px 48px}
-.card{width:min(680px,100%);background:var(--panel);border:2px solid var(--line);border-radius:16px;
-padding:clamp(22px,5vw,40px);box-shadow:8px 8px 0 rgba(255,230,0,.12);text-align:center}
-.tag{display:inline-block;border:2px solid var(--red);color:var(--red);border-radius:999px;
+.card{width:min(680px,100%);background:var(--surface);border:1px solid var(--line);border-radius:8px;
+padding:clamp(22px,5vw,40px);text-align:center}
+.tag{display:inline-block;background:var(--red-soft);border:1px solid var(--red);color:var(--red);border-radius:999px;
 padding:3px 12px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-h1{margin:14px 0 4px;font-size:clamp(84px,20vw,150px);line-height:.95;font-weight:700;letter-spacing:.02em}
-h1 .accent{text-shadow:6px 6px 0 rgba(255,230,0,.18)}
-.lede{margin:8px 0 22px;font-size:clamp(18px,3.4vw,23px);font-weight:600}
-.lede .muted{color:var(--muted);font-weight:500}
-.query{text-align:left;background:#000;border:2px solid var(--line);border-radius:12px;padding:16px 18px;
-font-family:var(--mono);font-size:clamp(13px,2.8vw,15.5px);line-height:1.65;overflow-x:auto;white-space:pre}
-.query .kw{color:var(--accent);font-weight:700}
+h1{margin:14px 0 4px;font-size:clamp(84px,20vw,150px);line-height:.95;font-weight:700;color:var(--ink)}
+.lede{margin:8px 0 22px;font-size:clamp(18px,3.4vw,23px);font-weight:600;color:var(--ink)}
+.lede .muted{color:var(--muted);font-weight:400}
+.query{text-align:left;background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:16px 18px;
+font-family:var(--mono);font-size:clamp(13px,2.8vw,15.5px);line-height:1.65;overflow-x:auto;white-space:pre;color:var(--body)}
+.query .kw{color:var(--blue);font-weight:600}
 .query .str{color:var(--green)}
-.query .tbl{color:var(--cyan)}
+.query .tbl{color:var(--ink);font-weight:600}
 .query .cmt{color:var(--faint)}
-.cursor{display:inline-block;width:.62em;height:1.05em;background:var(--accent);vertical-align:text-bottom;
+.cursor{display:inline-block;width:.62em;height:1.05em;background:var(--blue);vertical-align:text-bottom;
 margin-left:2px;animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .result{margin:14px 0 0;font-family:var(--mono);font-size:13px;color:var(--muted);text-align:left}
 .result b{color:var(--red)}
 .actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:28px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;
-border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);
-font-weight:700;font-size:16px;text-decoration:none;transition:transform .12s ease,border-color .12s ease}
-.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
-.btn:active{transform:translateY(1px) scale(.98)}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+border-radius:6px;border:1px solid var(--line-dark);background:var(--surface);color:var(--blue);
+font-weight:600;font-size:16px;text-decoration:none;transition:background .12s ease,border-color .12s ease}
+.btn:hover{background:var(--blue-soft);border-color:var(--blue)}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.primary:hover{background:var(--green-dark);border-color:var(--green-dark)}
 .hint{margin:22px 0 0;color:var(--faint);font-size:13.5px}
-.hint code{font-family:var(--mono);color:var(--cyan)}
+.hint code{font-family:var(--mono);color:var(--blue)}
 .shake{animation:shake .4s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
-footer{padding:16px 20px;text-align:center;color:var(--faint);font-size:13px;border-top:2px solid var(--line)}
+footer{padding:16px 20px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line);background:var(--surface)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -84,7 +86,7 @@ footer{padding:16px 20px;text-align:center;color:var(--faint);font-size:13px;bor
 <header class="topbar">
   <a class="brand" href="/" aria-label="SQL Bolt Arena home">
     <span aria-hidden="true">⚡</span>
-    <span>SQL BOLT <span class="accent">ARENA</span><small>Interactive SQL practice</small></span>
+    <span>SQL Bolt <span class="accent">Arena</span><small>Interactive SQL practice</small></span>
   </a>
 </header>
 <div class="progress" aria-hidden="true"><i></i></div>
@@ -102,14 +104,14 @@ footer{padding:16px 20px;text-align:center;color:var(--faint);font-size:13px;bor
 
     <nav class="actions" aria-label="Where to next">
       <a class="btn primary" href="/">⚡ Back to SQL Bolt Arena</a>
-      <a class="btn" href="https://sqlbolt-practice.vercel.app">Open on Vercel</a>
-      <a class="btn" href="https://github.com/SUJITHCHALLA12/sqlbolt-practice">GitHub repo</a>
+      <a class="btn" href="https://sqljourney.vercel.app">Open on Vercel</a>
+      <a class="btn" href="https://github.com/SUJITHCHALLA12/SQL-journey">GitHub repo</a>
     </nav>
     <p class="hint">Tip: every lesson lives in the Arena — try <code>SELECT</code>ing a question instead of a page.</p>
   </section>
 </main>
 
-<footer>SQL Bolt Arena · 14 lessons · 78 questions · real SQL in your browser</footer>
+<footer>SQL Bolt Arena · 15 lessons · 84 questions · real SQL in your browser</footer>
 
 <script>
 // Re-run the "query" if the card is clicked: shake + a fresh 0-rows verdict.

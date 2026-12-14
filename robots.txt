@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sqlbolt-practice.vercel.app/sitemap.xml
+Sitemap: https://sqljourney.vercel.app/sitemap.xml

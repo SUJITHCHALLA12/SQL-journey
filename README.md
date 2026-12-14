@@ -1,4 +1,4 @@
-# SQLBolt Practice
+# SQL-journey
 
 My SQL practice repo, built while working through [SQLBolt](https://sqlbolt.com) as part of a 30-day SQL + DBMS track (Dec 2026 - Jan 2027).
 
@@ -8,8 +8,8 @@ Tables used throughout: Movies(Id, Title, Director, Year, Length_minutes) and Bo
 
 ## ⚡ SQL Bolt Arena — interactive website
 
-**Live site (Vercel): https://sqlbolt-practice.vercel.app**
-**Live site (GitHub Pages): https://sujithchalla12.github.io/sqlbolt-practice/**
+**Live site (Vercel): https://sqljourney.vercel.app**
+**Live site (GitHub Pages): https://sujithchalla12.github.io/SQL-journey/**
 
 SQL Bolt Arena turns this repo's practice questions into a playable website. You type real SQL and run it in the browser against a sample Movies/BoxOffice database (SQLite via [sql.js](https://sql.js.org), WebAssembly) — every run/check uses a fresh copy of the database, and answers are checked cell-by-cell against the expected result, with specific feedback when a query is wrong.
 
@@ -17,10 +17,10 @@ SQL Bolt Arena turns this repo's practice questions into a playable website. You
 - **Practice mode** — lesson order, hints, concept notes, reveal answer
 - **Quiz mode** — shuffled questions, no hints, scored, summary at the end
 - **Flashcards mode** — flip the card, grade yourself Again / Got it
-- XP, solved count, accuracy and day streak, confetti on correct answers, drafts auto-saved, progress saved in your browser
+- XP, solved count, accuracy and day streak, drafts auto-saved, progress saved in your browser
 - Search and lesson/status filters, keyboard shortcuts (Ctrl/Cmd+Enter to run, Ctrl/Cmd+Shift+Enter to check)
 
-The whole site is a single self-contained file — [`index.html`](index.html) at the repo root (sql.js and fonts load from CDN, everything else is inline). It is deployed from this repo's `main` branch on both Vercel and GitHub Pages, so every push updates both live sites. SEO basics included: canonical/Open Graph/Twitter meta, JSON-LD structured data, semantic HTML landmarks, [`robots.txt`](robots.txt) and [`sitemap.xml`](sitemap.xml).
+The interface follows the classic tutorial style of sites like SQLBolt and DataLemur — clean light theme, lesson-contents sidebar, plain editor and data tables. The whole site is a single self-contained file — [`index.html`](index.html) at the repo root (sql.js and fonts load from CDN, everything else is inline). It is deployed from this repo's `main` branch on both Vercel and GitHub Pages, so every push updates both live sites. SEO basics included: canonical/Open Graph/Twitter meta, JSON-LD structured data, semantic HTML landmarks, [`robots.txt`](robots.txt) and [`sitemap.xml`](sitemap.xml).
 
 ## Progress
 
