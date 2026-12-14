@@ -21,8 +21,9 @@ Tables used throughout: Movies(Id, Title, Director, Year, Length_minutes) and Bo
 | 9 | [Queries with expressions](lesson-09-expressions/) | ✅ done |
 | 10 | [Queries with aggregates (Part 1)](lesson-10-aggregates-part-1/) | ✅ done |
 | 11 | [Queries with aggregates (Part 2)](lesson-11-aggregates-part-2/) | ✅ done |
+| 12 | [Order of execution of a query](lesson-12-order-of-execution/) | ✅ done |
 
-Next up: Lesson 12 - order of execution of a query.
+Next up: Lesson 13 - inserting rows.
 
 ## Folder guide
 
@@ -37,6 +38,7 @@ Next up: Lesson 12 - order of execution of a query.
 - `lesson-09-expressions/` - Lesson 9: Queries with expressions
 - `lesson-10-aggregates-part-1/` - Lesson 10: Queries with aggregates (Part 1)
 - `lesson-11-aggregates-part-2/` - Lesson 11: Queries with aggregates (Part 2)
+- `lesson-12-order-of-execution/` - Lesson 12: Order of execution of a query
 
 Inside every lesson folder:
 
