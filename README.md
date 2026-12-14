@@ -20,8 +20,9 @@ Tables used throughout: Movies(Id, Title, Director, Year, Length_minutes) and Bo
 | 8 | [A short note on NULLs](lesson-08-nulls/) | ✅ done |
 | 9 | [Queries with expressions](lesson-09-expressions/) | ✅ done |
 | 10 | [Queries with aggregates (Part 1)](lesson-10-aggregates-part-1/) | ✅ done |
+| 11 | [Queries with aggregates (Part 2)](lesson-11-aggregates-part-2/) | ✅ done |
 
-Next up: Lesson 11 - aggregates Part 2 (GROUP BY and HAVING).
+Next up: Lesson 12 - order of execution of a query.
 
 ## Folder guide
 
@@ -35,6 +36,7 @@ Next up: Lesson 11 - aggregates Part 2 (GROUP BY and HAVING).
 - `lesson-08-nulls/` - Lesson 8: A short note on NULLs
 - `lesson-09-expressions/` - Lesson 9: Queries with expressions
 - `lesson-10-aggregates-part-1/` - Lesson 10: Queries with aggregates (Part 1)
+- `lesson-11-aggregates-part-2/` - Lesson 11: Queries with aggregates (Part 2)
 
 Inside every lesson folder:
 
