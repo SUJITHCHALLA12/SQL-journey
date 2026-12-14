@@ -13,7 +13,7 @@ Tables used throughout: Movies(Id, Title, Director, Year, Length_minutes) and Bo
 
 SQL Bolt Arena turns this repo's practice questions into a playable website. You type real SQL and run it in the browser against a sample Movies/BoxOffice database (SQLite via [sql.js](https://sql.js.org), WebAssembly) — every run/check uses a fresh copy of the database, and answers are checked cell-by-cell against the expected result, with specific feedback when a query is wrong.
 
-- **14 lessons, 78 questions** (Lessons 1-14 so far; grows as new lessons are finished)
+- **15 lessons, 84 questions** (Lessons 1-15 so far; grows as new lessons are finished)
 - **Practice mode** — lesson order, hints, concept notes, reveal answer
 - **Quiz mode** — shuffled questions, no hints, scored, summary at the end
 - **Flashcards mode** — flip the card, grade yourself Again / Got it
