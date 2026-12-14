@@ -6,6 +6,22 @@ Each lesson folder holds three things: a `README.md` explaining the concepts, an
 
 Tables used throughout: Movies(Id, Title, Director, Year, Length_minutes) and BoxOffice(Movie_id, Rating, Domestic_sales, International_sales).
 
+## ⚡ SQL Bolt Arena — interactive website
+
+**Live site (Vercel): https://sqlbolt-practice.vercel.app**
+**Live site (GitHub Pages): https://sujithchalla12.github.io/sqlbolt-practice/**
+
+SQL Bolt Arena turns this repo's practice questions into a playable website. You type real SQL and run it in the browser against a sample Movies/BoxOffice database (SQLite via [sql.js](https://sql.js.org), WebAssembly) — every run/check uses a fresh copy of the database, and answers are checked cell-by-cell against the expected result, with specific feedback when a query is wrong.
+
+- **14 lessons, 78 questions** (Lessons 1-14 so far; grows as new lessons are finished)
+- **Practice mode** — lesson order, hints, concept notes, reveal answer
+- **Quiz mode** — shuffled questions, no hints, scored, summary at the end
+- **Flashcards mode** — flip the card, grade yourself Again / Got it
+- XP, solved count, accuracy and day streak, confetti on correct answers, drafts auto-saved, progress saved in your browser
+- Search and lesson/status filters, keyboard shortcuts (Ctrl/Cmd+Enter to run, Ctrl/Cmd+Shift+Enter to check)
+
+The whole site is a single self-contained file — [`index.html`](index.html) at the repo root (sql.js and fonts load from CDN, everything else is inline). It is deployed from this repo's `main` branch on both Vercel and GitHub Pages, so every push updates both live sites.
+
 ## Progress
 
 | Lesson | Topic | Status |
