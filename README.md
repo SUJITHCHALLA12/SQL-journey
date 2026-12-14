@@ -40,8 +40,9 @@ The whole site is a single self-contained file — [`index.html`](index.html) at
 | 12 | [Order of execution of a query](lesson-12-order-of-execution/) | ✅ done |
 | 13 | [Inserting rows](lesson-13-inserting-rows/) | ✅ done |
 | 14 | [Updating rows](lesson-14-updating-rows/) | ✅ done |
+| 15 | [Deleting rows](lesson-15-deleting-rows/) | ✅ done |
 
-Next up: Lesson 15 - deleting rows.
+Next up: Lesson 16 - creating tables.
 
 ## Folder guide
 
@@ -59,6 +60,7 @@ Next up: Lesson 15 - deleting rows.
 - `lesson-12-order-of-execution/` - Lesson 12: Order of execution of a query
 - `lesson-13-inserting-rows/` - Lesson 13: Inserting rows
 - `lesson-14-updating-rows/` - Lesson 14: Updating rows
+- `lesson-15-deleting-rows/` - Lesson 15: Deleting rows
 
 Inside every lesson folder:
 
