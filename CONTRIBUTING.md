@@ -74,8 +74,8 @@ Questions live in the `DATA` object inside `index.html`
    `index.html`, `404.html` and the root `README.md` progress table.
 4. Validate: `python3 scripts/validate_lessons.py` — runs all 100+ answers
    against the Arena sample DB and checks counts agree everywhere.
-5. Open a PR (or push, for the owner's lesson syncs); CI runs the same
-   validation on pushes/PRs touching lesson folders or `index.html`.
+5. Open a PR (or push, for the owner's lesson syncs). CI should run the
+   same validation — see "Enabling CI" below (one-time setup).
 6. After merge/push, both deployments update automatically (Vercel +
    GitHub Pages). Smoke-test them:
    `python3 scripts/smoke_test.py --commit <merge-sha>`
@@ -86,3 +86,41 @@ Questions live in the `DATA` object inside `index.html`
 
 Repo folder + Arena questions + counts → validate → PR/push to `main` →
 Vercel and GitHub Pages redeploy → smoke test.
+
+## Enabling CI (one-time, repo owner)
+
+The validation script is ready; the GitHub Actions workflow that runs it on
+pushes/PRs touching lesson folders or `index.html` must be added once via
+the GitHub web UI (the automation token cannot write workflow files —
+403). Create `.github/workflows/validate.yml` with:
+
+```yaml
+name: Validate lesson queries
+
+on:
+  push:
+    paths:
+      - "lesson-*/**"
+      - "index.html"
+      - "README.md"
+      - "scripts/**"
+      - ".github/workflows/validate.yml"
+  pull_request:
+    paths:
+      - "lesson-*/**"
+      - "index.html"
+      - "README.md"
+      - "scripts/**"
+      - ".github/workflows/validate.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run every lesson answer against the Arena sample database
+        run: python3 scripts/validate_lessons.py
+```

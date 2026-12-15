@@ -83,6 +83,6 @@ checklist): see [CONTRIBUTING.md](CONTRIBUTING.md) and
 
 - `python3 scripts/validate_lessons.py` — runs every lesson/Arena answer
   against the sample database; fails on any error, empty final SELECT, or
-  count drift. CI runs it on pushes/PRs touching lessons or `index.html`.
+  count drift. See CONTRIBUTING.md for the one-time CI workflow setup.
 - `python3 scripts/smoke_test.py --commit <sha>` — checks both live
   deployments (homepage + custom 404) after a push.
