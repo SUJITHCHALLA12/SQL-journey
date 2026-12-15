@@ -13,7 +13,7 @@ Tables used throughout: Movies(Id, Title, Director, Year, Length_minutes) and Bo
 
 SQL Bolt Arena turns this repo's practice questions into a playable website. You type real SQL and run it in the browser against a sample Movies/BoxOffice database (SQLite via [sql.js](https://sql.js.org), WebAssembly) — every run/check uses a fresh copy of the database, and answers are checked cell-by-cell against the expected result, with specific feedback when a query is wrong.
 
-- **15 lessons, 84 questions** (Lessons 1-15 so far; grows as new lessons are finished)
+- **16 lessons, 90 questions** (Lessons 1-16 so far; grows as new lessons are finished)
 - **Practice mode** — lesson order, hints, concept notes, reveal answer
 - **Quiz mode** — shuffled questions, no hints, scored, summary at the end
 - **Flashcards mode** — flip the card, grade yourself Again / Got it
@@ -41,8 +41,9 @@ The interface follows the classic tutorial style of sites like SQLBolt and DataL
 | 13 | [Inserting rows](lesson-13-inserting-rows/) | ✅ done |
 | 14 | [Updating rows](lesson-14-updating-rows/) | ✅ done |
 | 15 | [Deleting rows](lesson-15-deleting-rows/) | ✅ done |
+| 16 | [Creating tables](lesson-16-creating-tables/) | ✅ done |
 
-Next up: Lesson 16 - creating tables.
+Next up: Lesson 17 - altering tables.
 
 ## Folder guide
 
@@ -61,6 +62,7 @@ Next up: Lesson 16 - creating tables.
 - `lesson-13-inserting-rows/` - Lesson 13: Inserting rows
 - `lesson-14-updating-rows/` - Lesson 14: Updating rows
 - `lesson-15-deleting-rows/` - Lesson 15: Deleting rows
+- `lesson-16-creating-tables/` - Lesson 16: Creating tables
 
 Inside every lesson folder:
 
