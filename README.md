@@ -18,7 +18,8 @@ SQL Bolt Arena turns this repo's practice questions into a playable website. You
 - **Quiz mode** — shuffled questions, no hints, scored, summary at the end
 - **Flashcards mode** — flip the card, grade yourself Again / Got it
 - XP, solved count, accuracy and day streak, drafts auto-saved, progress saved in your browser
-- Search and lesson/status filters, keyboard shortcuts (Ctrl/Cmd+Enter to run, Ctrl/Cmd+Shift+Enter to check)
+- Search and lesson/status/topic-tag filters — the filtered view is encoded in the URL, so **Copy link to this view** shares it exactly (e.g. `?tag=joins`)
+- Keyboard shortcuts (Ctrl/Cmd+Enter to run, Ctrl/Cmd+Shift+Enter to check)
 
 The interface follows the classic tutorial style of sites like SQLBolt and DataLemur — dark classic theme, lesson-contents sidebar, plain editor and data tables. The whole site is a single self-contained file — [`index.html`](index.html) at the repo root (sql.js and fonts load from CDN, everything else is inline). It is deployed from this repo's `main` branch on both Vercel and GitHub Pages, so every push updates both live sites. SEO basics included: canonical/Open Graph/Twitter meta, JSON-LD structured data, semantic HTML landmarks, [`robots.txt`](robots.txt) and [`sitemap.xml`](sitemap.xml).
 
@@ -45,7 +46,7 @@ The interface follows the classic tutorial style of sites like SQLBolt and DataL
 | 17 | [Altering tables](lesson-17-altering-tables/) | ✅ done |
 | 18 | [Dropping tables](lesson-18-dropping-tables/) | ✅ done |
 
-🎉 **SQLBolt complete — all 18 lessons done (16 Dec 2026).** Next in the track: ALTER/DROP + GFG practice and DBMS theory.
+🎉 **SQLBolt complete — all 18 lessons done (16 Dec 2026).** Next in the track: GFG practice and DBMS theory.
 
 ## Folder guide
 
@@ -73,3 +74,15 @@ Inside every lesson folder:
 - `README.md` - concepts explained, with example queries and the task list
 - `answers.sql` - each task as a comment, followed by its answer query
 - `lesson-XX-explanation.pdf` - the same explanation as a clean PDF
+
+## Contributing & checks
+
+Adding a lesson (folder template, Arena question format, daily publishing
+checklist): see [CONTRIBUTING.md](CONTRIBUTING.md) and
+[`templates/lesson/`](templates/lesson/).
+
+- `python3 scripts/validate_lessons.py` — runs every lesson/Arena answer
+  against the sample database; fails on any error, empty final SELECT, or
+  count drift. See CONTRIBUTING.md for the one-time CI workflow setup.
+- `python3 scripts/smoke_test.py --commit <sha>` — checks both live
+  deployments (homepage + custom 404) after a push.
